@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<!-- Consent Mode v2 defaults - must run before GTM loads -->
+<!-- Consent Mode v2 defaults - must run before GTM loads (consent.js loads GTM only after Accept) -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -19,13 +19,6 @@
   });
 </script>
 
-<!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-PH86G99C');</script>
-<!-- End Google Tag Manager -->
 <title>Marketismo</title>
 <meta name="description" content="Marcelo's notes from the workbench: small things built with AI, and what actually happened.">
 <link rel="canonical" href="https://www.marketismo.com/">
@@ -51,10 +44,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
-<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PH86G99C"
-height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->
 <div class="page">
 
   <header class="site-header">
@@ -379,6 +368,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="footer-links">
       <a href="https://marketismo.substack.com/" target="_blank" rel="noopener">marketismo.substack.com</a>
       <a href="mailto:marcelo@marketismo.com">marcelo@marketismo.com</a>
+      <a href="/privacy/">Privacy</a>
       <button type="button" class="link-btn" id="mk-consent-reopen">Cookies</button>
     </div>
   </footer>
@@ -388,7 +378,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="consent-inner">
     <div class="consent-copy">
       <h2 class="consent-title" id="mk-consent-title">Cookies</h2>
-      <p>I use Google Analytics to see which notes people actually read. Nothing is stored until you say yes, and I don't sell or share anything.</p>
+      <p>I use Google Analytics to see which notes people actually read. It only sets cookies if you accept. <a href="/privacy/">Privacy and cookies</a>.</p>
     </div>
     <div class="consent-actions">
       <button type="button" class="btn btn-secondary" data-consent="denied">Reject</button>

@@ -20,6 +20,11 @@
       "source": "/guesstheyear",
       "destination": "/guesstheyear/",
       "permanent": true
+    },
+    {
+      "source": "/fit-your-eyes",
+      "destination": "/fit-your-eyes/",
+      "permanent": true
     }
   ],
   "rewrites": [

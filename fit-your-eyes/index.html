@@ -1,0 +1,1424 @@
+<!doctype html>
+<html lang="en" data-brand="lifestyle">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marketismo · Fit Your Eyes</title>
+<meta name="description" content="Marketismo virtual fitting room for discontinued 2000s sunglasses: choose a model, frame and lens and try them on with your camera.">
+<meta name="theme-color" content="#040506">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@300;400;500;600&family=Michroma&family=Syncopate:wght@700&display=swap">
+<style>
+/* Marketismo · Fit Your Eyes, in a 2000s sports-eyewear look: a black void, liquid chrome, electric-blue light and the rounded M.
+   Layout: collections run across the top; the mirror (camera) takes the left; the product sheet is a chrome-trimmed panel on the right. */
+:root {
+  --bg: #040506;
+  --panel: #0c0e11;
+  --panel-2: #14171c;
+  --ink: #eef1f5;
+  --muted: #8d96a1;
+  --hair: #22262c;
+  --hair-hi: #3a414a;
+  --accent: #2a7bff;        /* set per collection below */
+  --glow: rgba(42, 123, 255, .45);
+  --chrome: linear-gradient(180deg, #ffffff 0%, #dfe4ea 18%, #9ca5af 46%, #3b424a 50%, #8d96a0 62%, #dce1e7 86%, #ffffff 100%);
+  --chrome-text: linear-gradient(180deg, #ffffff 0%, #e6eaef 38%, #9aa3ad 52%, #f1f4f7 70%, #c3cad2 100%);
+  --plate: linear-gradient(180deg, #f6f8fa 0%, #dde2e7 48%, #c4cad1 52%, #e3e7eb 100%);
+  --font-mark: "Syncopate", "Michroma", "Eurostile", "Arial Black", sans-serif;
+  --font-display: "Michroma", "Eurostile", "Microgramma", "Arial", sans-serif;
+  --font-cond: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --font-ui: "Barlow", "Helvetica Neue", Arial, system-ui, sans-serif;
+  color-scheme: dark;
+}
+:root[data-brand="lifestyle"]   { --accent: #2a7bff; --glow: rgba(42, 123, 255, .45); }   /* Sapphire */
+:root[data-brand="sport"]       { --accent: #ff6a1a; --glow: rgba(255, 106, 26, .42); }   /* Fire Iridium */
+:root[data-brand="xmetal"]      { --accent: #6fc8ff; --glow: rgba(111, 200, 255, .42); }  /* Ice */
+:root[data-brand="digital"]     { --accent: #b26bff; --glow: rgba(178, 107, 255, .42); }  /* VR28 */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--bg); }
+body {
+  color: var(--ink); font-family: var(--font-ui); font-weight: 400; font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 40px;
+  background:
+    radial-gradient(1100px 520px at 18% -8%, rgba(42, 123, 255, .20), transparent 62%),
+    radial-gradient(800px 480px at 108% 38%, rgba(42, 123, 255, .08), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .014) 0 1px, transparent 1px 3px),
+    var(--bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+[hidden] { display: none !important; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
+.caps { font-family: var(--font-cond); text-transform: uppercase; letter-spacing: .2em; font-size: 12px; font-weight: 600; }
+.chrome-text { background: var(--chrome-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.wrap { max-width: 1320px; margin: 0 auto; }
+
+/* Masthead */
+.mast { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding-block: 26px 20px; gap: 12px; }
+.mast .left, .mast .right { color: var(--muted); }
+.mast .right { justify-self: end; }
+.logo { margin: 0; display: grid; justify-items: center; gap: 8px; }
+.logo svg { width: 78px; height: auto; display: block; filter: drop-shadow(0 0 14px rgba(42, 123, 255, .35)); }
+.logo .word { font-family: var(--font-mark); font-weight: 700; font-size: clamp(19px, 2.7vw, 28px); letter-spacing: .24em; margin-right: -.24em; line-height: 1; }
+.logo .sub { font-family: var(--font-cond); font-weight: 600; font-size: 11px; letter-spacing: .5em; margin-right: -.5em; text-transform: uppercase; color: var(--muted); }
+.logo .sub b { color: var(--accent); font-weight: 600; transition: color .4s; }
+@media (max-width: 640px) { .mast { grid-template-columns: 1fr; justify-items: center; text-align: center; } .mast .left, .mast .right { display: none; } }
+
+/* Collection directory */
+.houses {
+  display: flex; justify-content: center; gap: clamp(18px, 5vw, 76px); padding-block: 16px; overflow-x: auto; scrollbar-width: none;
+  background:
+    linear-gradient(90deg, transparent, #4a525c 18%, #d4dae1 50%, #4a525c 82%, transparent) top / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, #2b3138 18%, #6f7782 50%, #2b3138 82%, transparent) bottom / 100% 1px no-repeat,
+    linear-gradient(180deg, rgba(255, 255, 255, .03), transparent);
+}
+.houses::-webkit-scrollbar { display: none; }
+.house { background: none; border: 0; padding: 4px 2px 10px; cursor: pointer; flex: none; position: relative; color: var(--muted); transition: color .3s, text-shadow .3s; }
+.house span { display: block; font-family: var(--font-cond); text-transform: uppercase; font-weight: 700; letter-spacing: .26em; font-size: clamp(14px, 1.6vw, 18px); }
+.house small { display: block; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; margin-top: 1px; opacity: .75; font-family: var(--font-cond); font-weight: 500; }
+.house::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 0; height: 2px; border-radius: 2px; background: var(--accent); box-shadow: 0 0 12px var(--glow); transition: width .35s ease, left .35s ease; }
+.house:hover { color: var(--ink); }
+.house[aria-pressed="true"] { color: #fff; text-shadow: 0 0 18px var(--glow); }
+.house[aria-pressed="true"]::after { width: 100%; left: 0; }
+@media (max-width: 640px) { .houses { justify-content: flex-start; gap: 22px; } .house span { font-size: 13px; letter-spacing: .18em; } }
+
+.main { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(330px, 1fr); gap: clamp(20px, 3.5vw, 48px); align-items: start; padding-top: clamp(20px, 3vw, 34px); }
+@media (max-width: 900px) { .main { grid-template-columns: minmax(0, 1fr); } }
+
+/* Mirror */
+.mirror { display: grid; gap: 14px; min-width: 0; }
+.stage {
+  position: relative; background: #020304; overflow: hidden; aspect-ratio: 4 / 3; max-width: 100%; border-radius: 6px;
+  box-shadow: 0 0 0 1px #2c323a, 0 0 0 2px #000, inset 0 1px 0 rgba(255, 255, 255, .06), 0 40px 90px -40px var(--glow);
+  transition: box-shadow .5s;
+}
+@media (max-width: 560px) { .stage { aspect-ratio: 3 / 4; } }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.stage canvas.mirrored { transform: scaleX(-1); }
+.stage canvas.draggable { cursor: grab; touch-action: none; }
+/* HUD corner brackets */
+.stage::after {
+  --c: rgba(210, 222, 236, .45); content: ""; position: absolute; inset: 12px; pointer-events: none;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 20px 1px, linear-gradient(var(--c), var(--c)) top left / 1px 20px,
+    linear-gradient(var(--c), var(--c)) top right / 20px 1px, linear-gradient(var(--c), var(--c)) top right / 1px 20px,
+    linear-gradient(var(--c), var(--c)) bottom left / 20px 1px, linear-gradient(var(--c), var(--c)) bottom left / 1px 20px,
+    linear-gradient(var(--c), var(--c)) bottom right / 20px 1px, linear-gradient(var(--c), var(--c)) bottom right / 1px 20px;
+  background-repeat: no-repeat;
+}
+.status { position: absolute; left: 22px; top: 20px; z-index: 1; display: inline-flex; align-items: center; gap: 9px; color: #e9edf2; background: rgba(4, 6, 9, .6); backdrop-filter: blur(8px); padding: 6px 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+.status i { width: 7px; height: 7px; border-radius: 50%; background: #9aa3ad; }
+.status.live i { background: #4cff9a; box-shadow: 0 0 8px #4cff9a; }
+.status.lost i { background: #ffb02e; box-shadow: 0 0 8px #ffb02e; }
+.stage-cta { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: grid; justify-items: center; gap: 12px; padding: 60px 16px 26px; background: linear-gradient(to top, rgba(2, 3, 5, .85), rgba(2, 3, 5, 0)); }
+.stage-cta .link { color: #dfe5ec; }
+
+.btn-solid, .btn-line {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 26px; cursor: pointer; border-radius: 999px;
+  font-family: var(--font-cond); text-transform: uppercase; letter-spacing: .2em; font-size: 13px; font-weight: 700; transition: box-shadow .25s, filter .25s, border-color .25s;
+}
+.btn-solid {
+  border: 0; color: #07080a; background: var(--chrome);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(0, 0, 0, .35), 0 0 0 1px #000, 0 0 0 2px #4a525c, 0 8px 22px rgba(0, 0, 0, .6);
+}
+.btn-solid:hover { filter: brightness(1.08); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(0, 0, 0, .35), 0 0 0 1px #000, 0 0 0 2px var(--accent), 0 0 24px var(--glow); }
+.btn-line { background: rgba(255, 255, 255, .02); border: 1px solid var(--hair-hi); }
+.btn-line:hover { border-color: var(--accent); box-shadow: 0 0 18px var(--glow); }
+.link { background: none; border: 0; padding: 4px 0; cursor: pointer; font-family: var(--font-cond); text-transform: uppercase; letter-spacing: .2em; font-size: 12px; font-weight: 600; border-bottom: 1px solid currentColor; }
+.btn-solid svg, .btn-line svg, .tool svg { width: 16px; height: 16px; flex: none; }
+
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; border-bottom: 1px solid var(--hair); padding-bottom: 14px; }
+.tool { background: none; border: 0; padding: 6px 0; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-family: var(--font-cond); text-transform: uppercase; letter-spacing: .16em; font-size: 13px; font-weight: 600; transition: color .2s; }
+.tool:hover, .tool[aria-expanded="true"] { color: var(--ink); }
+.tool:hover svg, .tool[aria-expanded="true"] svg { color: var(--accent); }
+.tools .spacer { flex: 1; }
+
+.tune { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px 28px; padding-block: 4px 6px; }
+.tune label { display: grid; gap: 4px; color: var(--muted); }
+.tune input[type=range] { width: 100%; accent-color: var(--accent); }
+
+.err { border-left: 2px solid var(--accent); padding: 8px 14px; font-size: 14px; background: var(--panel-2); border-radius: 0 4px 4px 0; }
+
+.selection { display: grid; gap: 12px; padding-top: 8px; }
+.selection-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.selection-h h3 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; }
+.looks-row { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 6px; }
+.look { flex: none; width: 168px; margin: 0; background: var(--panel); border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 1px var(--hair); }
+.look img { display: block; width: 100%; aspect-ratio: 4/5; object-fit: cover; background: #020304; }
+.look figcaption { padding: 10px 12px 12px; display: grid; gap: 1px; font-size: 12.5px; color: var(--muted); }
+.look figcaption .h { font-family: var(--font-cond); text-transform: uppercase; letter-spacing: .2em; font-size: 10.5px; font-weight: 600; color: var(--accent); }
+.look figcaption b { font-family: var(--font-display); font-weight: 400; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
+.look figcaption a { color: var(--ink); font-family: var(--font-cond); text-transform: uppercase; letter-spacing: .18em; font-size: 11px; font-weight: 600; margin-top: 6px; justify-self: start; border-bottom: 1px solid var(--hair-hi); text-decoration: none; }
+.empty { color: var(--muted); font-size: 13.5px; margin: 0; }
+
+/* Product sheet */
+.sheet {
+  display: grid; gap: 0; min-width: 0; padding: 22px 22px 18px; border-radius: 8px; position: relative;
+  background: linear-gradient(180deg, #12151a 0%, #0a0c0f 100%);
+  box-shadow: 0 0 0 1px #262b32, inset 0 1px 0 rgba(255, 255, 255, .07), 0 30px 60px -30px rgba(0, 0, 0, .8);
+}
+.sheet::before { content: ""; position: absolute; left: 18px; right: 18px; top: 0; height: 1px; background: linear-gradient(90deg, transparent, #e3e8ee, transparent); opacity: .7; }
+.sheet-head { display: grid; gap: 8px; padding-bottom: 20px; }
+.eyebrow { color: var(--accent); display: flex; gap: 10px; align-items: center; transition: color .4s; }
+.eyebrow::before { content: ""; width: 22px; height: 2px; border-radius: 2px; background: var(--accent); box-shadow: 0 0 10px var(--glow); }
+.model-name { margin: 2px 0 0; font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(26px, 3.1vw, 40px); line-height: 1.12; letter-spacing: .02em; text-wrap: balance; }
+.model-desc { margin: 2px 0 0; color: var(--muted); max-width: 44ch; }
+/* the ellipse callout, after the "117 patented technologies" ads */
+.tech {
+  justify-self: start; margin-top: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 13px 30px; border-radius: 50%; min-width: 240px;
+  background: radial-gradient(ellipse at 50% 35%, #1c2027 0%, #050608 72%);
+  box-shadow: 0 0 0 1px #000, 0 0 0 3px #c9d0d8, 0 0 0 4px #5b636d, 0 0 0 5px #000, 0 10px 26px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .15);
+  font-family: var(--font-cond); font-weight: 700; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: #fff;
+}
+.tech i { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px var(--glow); }
+
+.sec { border-top: 1px solid var(--hair); padding-block: 18px; display: grid; gap: 14px; }
+.sec-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; }
+.sec-h .caps { color: var(--muted); }
+.sec-h .val { font-family: var(--font-cond); font-weight: 600; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+
+.models { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 420px) { .models { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.model { background: none; border: 0; padding: 0; cursor: pointer; display: grid; gap: 8px; justify-items: center; text-align: center; color: var(--muted); }
+.model .tile { width: 100%; background: var(--plate); border-radius: 6px; padding: 10px 6px; box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0, 0, 0, .25), 0 0 0 1px #000; transition: box-shadow .25s; }
+.model canvas { width: 100%; aspect-ratio: 5 / 2; display: block; }
+.model b { font-family: var(--font-cond); font-weight: 700; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; line-height: 1.15; transition: color .2s; }
+.model:hover b, .model[aria-pressed="true"] b { color: var(--ink); }
+.model:hover .tile { box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0, 0, 0, .25), 0 0 0 1px #000, 0 0 0 2px var(--hair-hi); }
+.model[aria-pressed="true"] .tile { box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0, 0, 0, .25), 0 0 0 1px #000, 0 0 0 2px var(--accent), 0 0 18px var(--glow); }
+
+.swatches { display: flex; flex-wrap: wrap; gap: 14px; }
+.sw { width: 30px; height: 30px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background-size: cover; position: relative; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), 0 0 0 1px #000; }
+.sw::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 1px solid transparent; transition: border-color .25s, box-shadow .25s; }
+.sw:hover::after { border-color: var(--hair-hi); }
+.sw[aria-pressed="true"]::after { border-color: var(--accent); box-shadow: 0 0 10px var(--glow); }
+
+.spec { margin: 0; display: grid; grid-template-columns: auto 1fr; }
+.spec dt, .spec dd { border-top: 1px solid var(--hair); padding-block: 9px; margin: 0; }
+.spec dt:first-of-type, .spec dd:first-of-type { border-top: 0; }
+.spec dt { color: var(--muted); padding-right: 18px; font-family: var(--font-cond); text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 600; }
+.spec dd { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
+.fine { font-size: 11.5px; color: var(--muted); margin: 0; max-width: 62ch; line-height: 1.5; }
+
+.foot { display: grid; justify-items: center; gap: 10px; padding-top: 44px; color: var(--muted); text-align: center; }
+.foot svg { width: 44px; height: auto; opacity: .9; }
+.foot .caps { letter-spacing: .32em; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="chromeM" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="58">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".42" stop-color="#c7cdd4"/><stop offset=".5" stop-color="#4b525a"/>
+      <stop offset=".62" stop-color="#9aa3ad"/><stop offset="1" stop-color="#eef1f4"/>
+    </linearGradient>
+    <!-- the Marketismo mark: a rounded M drawn as one thick stroke -->
+    <path id="markM" fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" d="M14 52V22C14 9 27 6 34 14L50 32L66 14C73 6 86 9 86 22V52"/>
+  </defs>
+</svg>
+<div class="wrap">
+  <header class="mast">
+    <span class="left caps">Virtual fitting room</span>
+    <h1 class="logo">
+      <svg viewBox="0 0 100 60" aria-hidden="true"><use href="#markM" stroke="url(#chromeM)"/></svg>
+      <span class="word chrome-text">MARKETISMO</span>
+      <span class="sub">Fit your <b>eyes</b></span>
+    </h1>
+    <span class="right caps">The 2000s archive</span>
+  </header>
+
+  <nav class="houses" id="houses" aria-label="Collections"></nav>
+
+  <div class="main">
+    <section class="mirror" aria-label="Try-on mirror">
+      <div class="stage">
+        <canvas id="view" width="960" height="720" aria-label="Preview of the selected sunglasses on your face"></canvas>
+        <div class="status caps" id="status"><i></i><span id="statusText">Marketismo android · display head</span></div>
+        <div class="stage-cta" id="stageCta">
+          <button class="btn-solid" id="ctaCamera" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="1"/></svg>
+            Try on with your camera
+          </button>
+          <button class="link" id="ctaPhoto" type="button">Or use a photo</button>
+        </div>
+      </div>
+
+      <div class="err" id="err" hidden></div>
+
+      <div class="tools">
+        <button class="tool" id="btnCamera" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="1"/></svg>
+          <span>Camera</span>
+        </button>
+        <button class="tool" id="btnFlip" type="button" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M23 20v-6h-6"/><path d="M20.5 9A9 9 0 0 0 5.6 5.6L1 10m22 4l-4.6 4.4A9 9 0 0 1 3.5 15"/></svg>
+          Flip
+        </button>
+        <button class="tool" id="btnPhoto" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          Photo
+        </button>
+        <button class="tool" id="btnTune" type="button" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+          Adjust fit
+        </button>
+        <input type="file" id="fileInput" accept="image/*" hidden>
+        <span class="spacer"></span>
+        <button class="btn-solid" id="btnSnap" type="button">Save this look</button>
+      </div>
+
+      <div class="tune" id="tune" hidden>
+        <label for="tSize"><span class="caps">Size</span><input type="range" id="tSize" min="80" max="125" value="100"></label>
+        <label for="tY"><span class="caps">Height on nose</span><input type="range" id="tY" min="-12" max="12" value="0"></label>
+        <label for="tX"><span class="caps">Left / right</span><input type="range" id="tX" min="-10" max="10" value="0"></label>
+      </div>
+
+      <div class="selection">
+        <div class="selection-h"><h3 class="chrome-text">Your selection</h3><span class="caps" id="lookCount" style="color:var(--muted)">0 looks</span></div>
+        <div class="looks-row" id="looks"><p class="empty">Save the looks you like to compare them side by side.</p></div>
+      </div>
+    </section>
+
+    <aside class="sheet" aria-label="Product">
+      <div class="sheet-head">
+        <span class="eyebrow caps" id="eyebrow"></span>
+        <h2 class="model-name chrome-text" id="modelName"></h2>
+        <p class="model-desc" id="modelDesc"></p>
+        <div class="tech" id="tech" aria-label="Technologies"></div>
+      </div>
+
+      <div class="sec">
+        <h3 class="sec-h"><span class="caps">Model</span><span class="val" id="modelCount"></span></h3>
+        <div class="models" id="models"></div>
+      </div>
+      <div class="sec">
+        <h3 class="sec-h"><span class="caps">Frame</span><span class="val" id="frameVal"></span></h3>
+        <div class="swatches" id="frames"></div>
+      </div>
+      <div class="sec">
+        <h3 class="sec-h"><span class="caps">Lens</span><span class="val" id="lensVal"></span></h3>
+        <div class="swatches" id="lenses"></div>
+      </div>
+      <div class="sec">
+        <dl class="spec">
+          <dt>Collection</dt><dd id="specHouse"></dd>
+          <dt>Frame</dt><dd id="specFrame"></dd>
+          <dt>Era</dt><dd id="specEra"></dd>
+          <dt>Lens</dt><dd id="specLens"></dd>
+          <dt>Lens material</dt><dd>Plutonite® · 100% UV</dd>
+          <dt>Filter category</dt><dd id="specCat"></dd>
+          <dt>Light transmission</dt><dd id="specVlt"></dd>
+        </dl>
+        <p class="fine">Frames are drawn to show each model's shape and colour; they are not product photographs. All models shown are discontinued designs from the 2000s; eras and light transmission figures are approximate. Filter categories follow ISO 12312-1; category 4 is not suitable for driving. Display head: a steel-and-brass android rendered from the Lee Perry-Smith head scan by Infinite-Realities (CC BY 3.0). A Marketismo concept prototype, born from a 2007 product-innovation project. Model and technology names belong to their respective owners; this site is not affiliated with or endorsed by any eyewear brand.</p>
+        <p class="fine" id="cameraNote" hidden>This preview tries frames on a photo. Live camera try-on works on the hosted version of the site.</p>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="foot">
+    <svg viewBox="0 0 100 60" aria-hidden="true"><use href="#markM" stroke="url(#chromeM)"/></svg>
+    <span class="caps">Try on the 2000s</span>
+  </footer>
+</div>
+
+<script src="android.js"></script>
+<script>
+/* =========================================================================
+   CATALOG — edit this block to change collections, models, frames and lenses.
+   Shape units: the whole frame is 1.0 wide (temple to temple).
+   ========================================================================= */
+const FRAMES = {
+  // X Metal and other cast alloys
+  xMetal:      { name: "X Metal",          kind: "metal", stops: ["#f7f8fa", "#c3c9d0", "#737b85", "#e1e5ea"] },
+  plasma:      { name: "Plasma",           kind: "metal", stops: ["#d8c8ff", "#6f86e0", "#3a2a72", "#e0b65e"] },
+  carbonMetal: { name: "Carbon",           kind: "metal", stops: ["#7b8088", "#363a40", "#121416", "#585d64"] },
+  rubyMetal:   { name: "Ruby",             kind: "metal", stops: ["#ff9a9a", "#c8262d", "#5a0b10", "#e8676b"] },
+  goldMetal:   { name: "24K Gold",         kind: "metal", stops: ["#fff0bf", "#d9b25a", "#8c6a24", "#f0d48b"] },
+  // O Matter
+  matteBlack:  { name: "Matte Black",      kind: "solid", color: "#141518", sheen: 0.07 },
+  polishedBlack:{ name: "Polished Black",  kind: "solid", color: "#0b0b0c", sheen: 0.32 },
+  crystalBlack:{ name: "Crystal Black",    kind: "solid", color: "rgba(26,28,32,0.74)", sheen: 0.34 },
+  polishedWhite:{ name: "Polished White",  kind: "solid", color: "#f1f1ee", sheen: 0.3, light: true },
+  crystalClear:{ name: "Crystal Clear",    kind: "solid", color: "rgba(214,222,230,0.5)", sheen: 0.4, light: true },
+  crystalBlue: { name: "Crystal Blue",     kind: "solid", color: "rgba(46,112,214,0.72)", sheen: 0.36 },
+  matteOlive:  { name: "Matte Olive",      kind: "solid", color: "#474a33", sheen: 0.08 },
+  fireRed:     { name: "Polished Red",     kind: "solid", color: "#b3191e", sheen: 0.3 },
+  tortoise:    { name: "Tortoise",         kind: "tortoise", palette: "dark" },
+  // painted O Matter: a metallic gradient on a plastic frame
+  silverPaint: { name: "Silver",           kind: "paint", stops: ["#f2f4f6", "#b9c0c7", "#6c747d", "#d6dbe0"], sheen: 0.25, light: true },
+};
+
+// cat = ISO 12312-1 filter category, vlt = visible light transmission (%), mirror = Iridium coating colour.
+// The 2000s lens line-up: Iridium coatings plus the contrast tints (Persimmon, VR28, G30).
+const LENSES = {
+  blackIridium:    { name: "Black Iridium",     tint: [22, 22, 26],   cat: 3, vlt: 10, mirror: [40, 42, 52] },
+  fireIridium:     { name: "Fire Iridium",      tint: [78, 44, 30],   cat: 3, vlt: 14, mirror: [246, 116, 30] },
+  iceIridium:      { name: "Ice Iridium",       tint: [36, 40, 52],   cat: 3, vlt: 12, mirror: [82, 152, 236] },
+  goldIridium:     { name: "Gold Iridium",      tint: [60, 48, 32],   cat: 3, vlt: 14, mirror: [226, 186, 82] },
+  emeraldIridium:  { name: "Emerald Iridium",   tint: [36, 48, 40],   cat: 3, vlt: 12, mirror: [52, 176, 96] },
+  tungstenIridium: { name: "Tungsten Iridium",  tint: [42, 40, 38],   cat: 3, vlt: 12, mirror: [156, 146, 128] },
+  bronze:          { name: "Bronze",            tint: [100, 64, 34],  cat: 3, vlt: 16 },
+  grey:            { name: "Grey",              tint: [44, 46, 50],   cat: 3, vlt: 13 },
+  vr28:            { name: "VR28",              tint: [150, 74, 96],  cat: 2, vlt: 28 },
+  g30:             { name: "G30",               tint: [190, 142, 54], cat: 2, vlt: 30 },
+  persimmon:       { name: "Persimmon",         tint: [214, 124, 46], cat: 1, vlt: 61 },
+};
+
+/* Discontinued sports sunglasses of the 2000s. Eras are approximate.
+   Model fields: shape (lens outline), lensCx/lensW/lensH (per lens), thick (rim), metal, rim ("full" | "top" | "none"),
+   rimCut (how far down a half rim reaches, as a fraction of the half lens height), shield (one-piece lens: lensW is the whole shield),
+   templeW (arm depth), rivets, bolts (X Metal screws), brow (browbar), xBridge (crossed-strut bridge), vents (lens vents),
+   templeSlot (cut-out in the arm), audio ("buds" | "bt"), era, tech (the ellipse callout). */
+const COLLECTIONS = [
+  { id: "lifestyle", name: "Lifestyle", tag: "O Matter", line: "Lifestyle · O Matter frames", models: [
+    { id: "minute", name: "Minute 2.0", shape: "minute", era: "Mid-2000s", desc: "A compact, softly rounded wrap cut for narrower faces, and a small-fit favourite of the decade.",
+      lensCx: 0.25, lensW: 0.41, lensH: 0.28, thick: 0.030, templeW: 0.04, tech: ["O Matter™", "Iridium®", "HDO®"],
+      frames: ["polishedBlack", "crystalBlack", "polishedWhite", "tortoise", "crystalClear"], lenses: ["blackIridium", "vr28", "goldIridium", "bronze", "iceIridium"] },
+    { id: "fuelcell", name: "Fuel Cell", shape: "fuelcell", era: "Late 2000s", desc: "A bold, squared-off O Matter frame with thick outer ends and wide, flat temples.",
+      lensCx: 0.25, lensW: 0.44, lensH: 0.34, thick: 0.046, templeW: 0.082, tech: ["O Matter™", "Iridium®", "HDO®"],
+      frames: ["polishedBlack", "matteBlack", "polishedWhite", "matteOlive", "crystalBlue"], lenses: ["blackIridium", "fireIridium", "iceIridium", "emeraldIridium", "persimmon"] },
+    { id: "monsterdog", name: "Monster Dog", shape: "monster", era: "Mid-2000s", desc: "A heavy, wide wraparound with chunky temples and full-coverage lenses.",
+      lensCx: 0.25, lensW: 0.46, lensH: 0.30, thick: 0.040, templeW: 0.07, tech: ["O Matter™", "Iridium®", "HDO®"],
+      frames: ["matteBlack", "polishedBlack", "crystalBlack", "silverPaint"], lenses: ["blackIridium", "fireIridium", "tungstenIridium", "goldIridium"] },
+  ]},
+  { id: "sport", name: "Sport", tag: "Jackets & vents", line: "Sport · Performance frames", models: [
+    { id: "jawbone", name: "Jawbone", shape: "sport", era: "Late 2000s", desc: "A full-rim sport frame whose Switchlock jaw opens to swap the vented lenses in seconds.",
+      lensCx: 0.25, lensW: 0.45, lensH: 0.34, thick: 0.032, templeW: 0.055, vents: true, tech: ["Switchlock™", "Unobtainium®", "HDO®"],
+      frames: ["polishedWhite", "matteBlack", "polishedBlack", "fireRed"], lenses: ["blackIridium", "fireIridium", "g30", "persimmon", "vr28"] },
+    { id: "splitjacket", name: "Split Jacket", shape: "sport", era: "Mid-2000s", desc: "A full-wrap sport frame with interchangeable lenses and a lighter, open feel.",
+      lensCx: 0.25, lensW: 0.45, lensH: 0.31, thick: 0.026, templeW: 0.05, tech: ["Unobtainium®", "Iridium®", "HDO®"],
+      frames: ["polishedWhite", "polishedBlack", "matteBlack", "silverPaint"], lenses: ["blackIridium", "fireIridium", "iceIridium", "persimmon"] },
+    { id: "racingjacket", name: "Racing Jacket", shape: "sport", era: "Late 2000s", desc: "Big vented lenses for airflow at speed, with swappable nose pads for a custom fit.",
+      lensCx: 0.25, lensW: 0.46, lensH: 0.35, thick: 0.030, templeW: 0.055, vents: true, tech: ["Unobtainium®", "Iridium®", "HDO®"],
+      frames: ["polishedWhite", "matteBlack", "polishedBlack"], lenses: ["blackIridium", "g30", "fireIridium", "iceIridium"] },
+  ]},
+  { id: "xmetal", name: "X Metal", tag: "Cast alloy", line: "X Metal · Cast alloy frames", models: [
+    { id: "romeo", name: "Romeo", shape: "sport", metal: true, era: "Late '90s – 2000s", desc: "The original X Metal wraparound: a cast five-piece frame with its bolts on show.",
+      lensCx: 0.25, lensW: 0.46, lensH: 0.33, thick: 0.021, bolts: true, tech: ["X Metal®", "Iridium®", "Plutonite®"],
+      frames: ["xMetal", "carbonMetal", "plasma"], lenses: ["fireIridium", "blackIridium", "iceIridium", "goldIridium"] },
+    { id: "xx", name: "XX", shape: "xx", metal: true, era: "Early 2000s", desc: "X Metal with wide oval lenses, a dipped, sculpted bridge and bolted end pieces.",
+      lensCx: 0.25, lensW: 0.45, lensH: 0.30, thick: 0.020, bolts: true, tech: ["X Metal®", "Iridium®", "Plutonite®"],
+      frames: ["xMetal", "carbonMetal", "goldMetal", "rubyMetal"], lenses: ["blackIridium", "fireIridium", "emeraldIridium", "tungstenIridium"] },
+    { id: "xsquared", name: "X Squared", shape: "juliet", metal: true, era: "Late 2000s", desc: "Squared-off lenses in a chunky cast frame: the X Metal look reworked for a new decade.",
+      lensCx: 0.25, lensW: 0.43, lensH: 0.33, thick: 0.020, bolts: true, tech: ["X Metal®", "Iridium®", "Plutonite®"],
+      frames: ["xMetal", "carbonMetal", "plasma", "goldMetal"], lenses: ["blackIridium", "iceIridium", "fireIridium", "goldIridium"] },
+  ]},
+  { id: "digital", name: "Digital", tag: "Audio eyewear", line: "Digital · Audio eyewear", models: [
+    { id: "thump", name: "THUMP", shape: "straight", era: "2004", desc: "The first digital-music sunglasses: an MP3 player and earbuds built into the temples.",
+      lensCx: 0.25, lensW: 0.45, lensH: 0.30, thick: 0.034, templeW: 0.09, audio: "buds", tech: ["Digital audio", "Iridium®", "HDO®"],
+      frames: ["polishedBlack", "matteBlack", "silverPaint", "polishedWhite"], lenses: ["blackIridium", "fireIridium", "iceIridium", "g30"] },
+    { id: "splitthump", name: "Split Thump", shape: "sport", era: "Mid-2000s", desc: "A wide, squared-off frame with the music player built into the temples and folding earbuds.",
+      lensCx: 0.25, lensW: 0.45, lensH: 0.31, thick: 0.036, templeW: 0.085, audio: "buds", tech: ["Digital audio", "Iridium®", "HDO®"],
+      frames: ["polishedBlack", "matteBlack", "polishedWhite"], lenses: ["blackIridium", "fireIridium", "persimmon", "iceIridium"] },
+    { id: "razrwire", name: "RAZRWIRE", shape: "xx", era: "Mid-2000s", desc: "Bluetooth audio for your phone, built into the frame with Motorola.",
+      lensCx: 0.25, lensW: 0.45, lensH: 0.29, thick: 0.032, templeW: 0.07, audio: "bt", tech: ["Bluetooth®", "Iridium®", "HDO®"],
+      frames: ["matteBlack", "polishedBlack", "silverPaint"], lenses: ["blackIridium", "tungstenIridium", "iceIridium", "bronze"] },
+  ]},
+];
+
+/* Outlines traced from front-view photos of each original model.
+   Units: frame width = 1, x from the frame centre, y from the lens centre line. lens = right lens around its own centre;
+   frame = right half of the front silhouette (top centre round to the nose arch); hinge = where the temple leaves the frame;
+   jaw = a second-colour lower part; vents = lens vent openings; boss = raised bolt covers [x, y, rx, ry]; rimless = open lens edges. */
+const TRACED = {
+  minute: {"lensCx":0.269,"lensW":0.348,"lensH":0.205,"lens":[[-0.171,-0.004],[-0.161,-0.023],[-0.146,-0.038],[-0.127,-0.051],[-0.107,-0.061],[-0.086,-0.069],[-0.064,-0.076],[-0.043,-0.082],[-0.021,-0.087],[0.001,-0.091],[0.023,-0.094],[0.046,-0.098],[0.068,-0.1],[0.091,-0.1],[0.113,-0.1],[0.135,-0.099],[0.156,-0.094],[0.169,-0.081],[0.174,-0.062],[0.169,-0.042],[0.158,-0.023],[0.144,-0.005],[0.129,0.011],[0.113,0.027],[0.097,0.043],[0.079,0.056],[0.06,0.069],[0.041,0.08],[0.02,0.089],[-0.001,0.095],[-0.023,0.1],[-0.046,0.103],[-0.068,0.103],[-0.091,0.102],[-0.112,0.098],[-0.131,0.089],[-0.149,0.075],[-0.162,0.058],[-0.171,0.038],[-0.174,0.016]],"frame":[[0,-0.051],[0.03,-0.054],[0.081,-0.07],[0.131,-0.087],[0.182,-0.101],[0.236,-0.112],[0.29,-0.12],[0.345,-0.126],[0.4,-0.131],[0.456,-0.135],[0.5,-0.126],[0.495,-0.075],[0.471,-0.027],[0.437,0.016],[0.396,0.054],[0.352,0.085],[0.304,0.11],[0.256,0.133],[0.203,0.142],[0.148,0.149],[0.108,0.143],[0.088,0.116],[0.07,0.077],[0.046,0.041],[0.02,0.021],[0,0.016]],"hinge":[0.487,-0.117]},
+  fuelcell: {"lensCx":0.257,"lensW":0.346,"lensH":0.251,"lens":[[-0.172,-0.062],[-0.162,-0.084],[-0.143,-0.099],[-0.119,-0.109],[-0.095,-0.115],[-0.069,-0.119],[-0.042,-0.121],[-0.017,-0.122],[0.009,-0.122],[0.035,-0.122],[0.061,-0.122],[0.087,-0.122],[0.113,-0.122],[0.138,-0.119],[0.158,-0.109],[0.169,-0.091],[0.173,-0.066],[0.174,-0.039],[0.174,-0.014],[0.172,0.013],[0.167,0.038],[0.159,0.062],[0.146,0.085],[0.128,0.101],[0.105,0.112],[0.081,0.118],[0.055,0.123],[0.029,0.126],[0.003,0.127],[-0.023,0.127],[-0.048,0.127],[-0.075,0.126],[-0.099,0.119],[-0.119,0.106],[-0.135,0.086],[-0.146,0.063],[-0.156,0.039],[-0.163,0.014],[-0.169,-0.012],[-0.173,-0.037]],"frame":[[0,-0.126],[0.029,-0.127],[0.085,-0.134],[0.14,-0.142],[0.196,-0.148],[0.253,-0.153],[0.311,-0.154],[0.369,-0.154],[0.425,-0.148],[0.479,-0.136],[0.5,-0.093],[0.494,-0.038],[0.488,0.019],[0.475,0.072],[0.465,0.114],[0.428,0.149],[0.376,0.154],[0.319,0.153],[0.262,0.154],[0.204,0.154],[0.147,0.151],[0.104,0.117],[0.078,0.069],[0.057,0.019],[0.027,-0.025],[0,-0.033]],"hinge":[0.486,-0.12]},
+  monsterdog: {"lensCx":0.263,"lensW":0.36,"lensH":0.223,"lens":[[-0.179,0.004],[-0.169,-0.014],[-0.152,-0.028],[-0.131,-0.039],[-0.109,-0.048],[-0.087,-0.056],[-0.064,-0.063],[-0.042,-0.07],[-0.019,-0.075],[0.004,-0.082],[0.026,-0.088],[0.049,-0.093],[0.073,-0.098],[0.096,-0.102],[0.119,-0.107],[0.142,-0.11],[0.163,-0.109],[0.177,-0.099],[0.18,-0.081],[0.175,-0.057],[0.166,-0.036],[0.155,-0.015],[0.143,0.004],[0.128,0.024],[0.112,0.04],[0.094,0.055],[0.074,0.068],[0.053,0.079],[0.032,0.089],[0.01,0.097],[-0.012,0.104],[-0.035,0.11],[-0.058,0.112],[-0.082,0.112],[-0.104,0.107],[-0.125,0.097],[-0.144,0.084],[-0.159,0.067],[-0.172,0.048],[-0.179,0.026]],"frame":[[0,-0.053],[0.028,-0.056],[0.074,-0.069],[0.12,-0.084],[0.166,-0.099],[0.212,-0.115],[0.258,-0.129],[0.309,-0.132],[0.361,-0.132],[0.413,-0.132],[0.466,-0.132],[0.5,-0.121],[0.485,-0.077],[0.464,-0.033],[0.441,0.009],[0.413,0.05],[0.375,0.083],[0.335,0.11],[0.291,0.131],[0.246,0.148],[0.199,0.162],[0.15,0.168],[0.107,0.151],[0.077,0.111],[0.054,0.068],[0.019,0.034],[0,0.029]],"hinge":[0.485,-0.112]},
+  jawbone: {"lensCx":0.282,"lensW":0.368,"lensH":0.284,"lens":[[-0.184,-0.046],[-0.177,-0.072],[-0.163,-0.093],[-0.143,-0.11],[-0.118,-0.121],[-0.092,-0.128],[-0.065,-0.134],[-0.037,-0.138],[-0.011,-0.141],[0.016,-0.142],[0.044,-0.14],[0.071,-0.137],[0.098,-0.133],[0.126,-0.129],[0.151,-0.122],[0.17,-0.108],[0.18,-0.086],[0.183,-0.06],[0.183,-0.032],[0.179,-0.005],[0.172,0.021],[0.162,0.046],[0.149,0.07],[0.133,0.091],[0.112,0.109],[0.089,0.122],[0.064,0.132],[0.037,0.138],[0.01,0.142],[-0.017,0.143],[-0.045,0.142],[-0.072,0.14],[-0.098,0.135],[-0.123,0.125],[-0.142,0.108],[-0.156,0.085],[-0.166,0.06],[-0.174,0.034],[-0.181,0.008],[-0.184,-0.019]],"frame":[[0,-0.108],[0.031,-0.112],[0.082,-0.132],[0.133,-0.152],[0.187,-0.165],[0.241,-0.179],[0.297,-0.188],[0.354,-0.184],[0.409,-0.172],[0.458,-0.148],[0.49,-0.106],[0.492,-0.051],[0.5,0.003],[0.488,0.057],[0.465,0.103],[0.421,0.132],[0.372,0.157],[0.326,0.19],[0.274,0.208],[0.218,0.216],[0.167,0.21],[0.136,0.17],[0.1,0.126],[0.075,0.076],[0.054,0.026],[0.024,-0.018],[0,-0.023]],"hinge":[0.485,-0.121]},
+  racingjacket: {"lensCx":0.265,"lensW":0.362,"lensH":0.25,"lens":[[-0.18,-0.044],[-0.171,-0.067],[-0.156,-0.085],[-0.136,-0.099],[-0.112,-0.107],[-0.088,-0.114],[-0.062,-0.118],[-0.037,-0.122],[-0.011,-0.123],[0.014,-0.123],[0.04,-0.121],[0.065,-0.118],[0.09,-0.114],[0.114,-0.107],[0.138,-0.098],[0.159,-0.085],[0.174,-0.067],[0.182,-0.045],[0.182,-0.02],[0.175,0.004],[0.166,0.027],[0.155,0.05],[0.141,0.071],[0.122,0.088],[0.101,0.101],[0.078,0.111],[0.053,0.117],[0.029,0.122],[0.003,0.126],[-0.022,0.127],[-0.048,0.127],[-0.073,0.126],[-0.098,0.123],[-0.12,0.113],[-0.139,0.098],[-0.152,0.077],[-0.162,0.053],[-0.17,0.03],[-0.177,0.006],[-0.182,-0.019]],"frame":[[0,-0.091],[0.029,-0.095],[0.077,-0.114],[0.126,-0.133],[0.177,-0.145],[0.226,-0.161],[0.281,-0.165],[0.336,-0.164],[0.389,-0.154],[0.437,-0.135],[0.482,-0.112],[0.5,-0.068],[0.486,-0.018],[0.486,0.031],[0.467,0.077],[0.433,0.114],[0.384,0.129],[0.337,0.15],[0.291,0.175],[0.238,0.184],[0.182,0.184],[0.134,0.165],[0.098,0.123],[0.071,0.078],[0.05,0.03],[0.024,-0.012],[0,-0.019]],"hinge":[0.485,-0.103]},
+  splitjacket: {"lensCx":0.269,"lensW":0.367,"lensH":0.26,"lens":[[-0.184,-0.029],[-0.181,-0.054],[-0.171,-0.076],[-0.153,-0.095],[-0.131,-0.107],[-0.107,-0.114],[-0.08,-0.119],[-0.054,-0.123],[-0.028,-0.126],[-0.002,-0.128],[0.024,-0.128],[0.051,-0.128],[0.077,-0.127],[0.103,-0.124],[0.129,-0.12],[0.153,-0.111],[0.172,-0.097],[0.182,-0.075],[0.185,-0.05],[0.181,-0.024],[0.176,0.001],[0.166,0.026],[0.154,0.049],[0.138,0.069],[0.119,0.086],[0.097,0.1],[0.074,0.112],[0.049,0.12],[0.024,0.127],[-0.002,0.13],[-0.028,0.131],[-0.055,0.131],[-0.081,0.13],[-0.106,0.124],[-0.128,0.111],[-0.145,0.093],[-0.158,0.071],[-0.17,0.048],[-0.178,0.023],[-0.182,-0.003]],"frame":[[0,-0.098],[0.031,-0.102],[0.079,-0.12],[0.127,-0.137],[0.177,-0.149],[0.229,-0.156],[0.284,-0.157],[0.337,-0.159],[0.389,-0.156],[0.44,-0.145],[0.485,-0.123],[0.5,-0.078],[0.48,-0.031],[0.476,0.017],[0.467,0.065],[0.426,0.091],[0.382,0.118],[0.335,0.137],[0.284,0.148],[0.232,0.155],[0.178,0.159],[0.127,0.151],[0.093,0.114],[0.069,0.069],[0.049,0.022],[0.022,-0.018],[0,-0.022]],"hinge":[0.485,-0.114]},
+  romeo: {"lensCx":0.26,"lensW":0.357,"lensH":0.236,"lens":[[-0.178,-0.002],[-0.171,-0.024],[-0.158,-0.043],[-0.141,-0.06],[-0.121,-0.074],[-0.099,-0.084],[-0.076,-0.092],[-0.053,-0.098],[-0.029,-0.104],[-0.005,-0.108],[0.019,-0.113],[0.043,-0.116],[0.068,-0.117],[0.092,-0.117],[0.115,-0.113],[0.136,-0.104],[0.154,-0.088],[0.168,-0.069],[0.178,-0.049],[0.178,-0.029],[0.17,-0.008],[0.157,0.011],[0.142,0.031],[0.127,0.049],[0.11,0.066],[0.091,0.08],[0.069,0.092],[0.047,0.101],[0.024,0.109],[0,0.114],[-0.024,0.117],[-0.048,0.119],[-0.073,0.119],[-0.097,0.118],[-0.12,0.113],[-0.141,0.104],[-0.156,0.088],[-0.167,0.067],[-0.174,0.044],[-0.178,0.021]],"frame":[[0,-0.057],[0.025,-0.06],[0.069,-0.077],[0.113,-0.095],[0.158,-0.11],[0.205,-0.122],[0.254,-0.128],[0.305,-0.128],[0.356,-0.128],[0.408,-0.127],[0.452,-0.117],[0.495,-0.119],[0.5,-0.078],[0.464,-0.049],[0.431,-0.015],[0.404,0.025],[0.374,0.064],[0.335,0.093],[0.296,0.116],[0.251,0.124],[0.203,0.129],[0.158,0.12],[0.112,0.106],[0.083,0.072],[0.052,0.037],[0.014,0.013],[0,0.013]],"hinge":[0.489,-0.102],"rimless":true},
+  xx: {"lensCx":0.277,"lensW":0.351,"lensH":0.257,"lens":[[-0.172,-0.047],[-0.161,-0.068],[-0.145,-0.085],[-0.125,-0.098],[-0.101,-0.107],[-0.078,-0.115],[-0.054,-0.121],[-0.029,-0.125],[-0.005,-0.127],[0.02,-0.128],[0.045,-0.127],[0.069,-0.124],[0.093,-0.119],[0.118,-0.113],[0.141,-0.103],[0.16,-0.091],[0.173,-0.073],[0.177,-0.051],[0.172,-0.028],[0.162,-0.004],[0.151,0.018],[0.137,0.037],[0.121,0.056],[0.104,0.073],[0.084,0.087],[0.063,0.101],[0.041,0.111],[0.017,0.119],[-0.007,0.125],[-0.031,0.128],[-0.057,0.129],[-0.081,0.127],[-0.105,0.121],[-0.125,0.109],[-0.142,0.092],[-0.155,0.071],[-0.165,0.049],[-0.173,0.026],[-0.175,0.002],[-0.176,-0.024]],"frame":[[0,-0.085],[0.028,-0.087],[0.076,-0.102],[0.122,-0.119],[0.168,-0.136],[0.205,-0.157],[0.258,-0.156],[0.311,-0.157],[0.364,-0.157],[0.414,-0.149],[0.459,-0.128],[0.5,-0.097],[0.495,-0.062],[0.465,-0.024],[0.456,0.026],[0.439,0.073],[0.396,0.094],[0.349,0.111],[0.303,0.131],[0.255,0.142],[0.202,0.145],[0.154,0.133],[0.111,0.106],[0.078,0.071],[0.057,0.026],[0.025,-0.006],[0,-0.008]],"hinge":[0.493,-0.095]},
+  xsquared: {"lensCx":0.268,"lensW":0.344,"lensH":0.24,"lens":[[-0.171,-0.026],[-0.167,-0.05],[-0.157,-0.071],[-0.142,-0.089],[-0.12,-0.101],[-0.098,-0.11],[-0.073,-0.115],[-0.049,-0.117],[-0.023,-0.118],[0.002,-0.119],[0.026,-0.118],[0.052,-0.117],[0.077,-0.115],[0.101,-0.111],[0.125,-0.103],[0.147,-0.093],[0.164,-0.077],[0.172,-0.058],[0.172,-0.034],[0.168,-0.01],[0.161,0.014],[0.153,0.039],[0.144,0.062],[0.132,0.082],[0.115,0.099],[0.094,0.11],[0.07,0.117],[0.046,0.12],[0.02,0.12],[-0.004,0.121],[-0.029,0.121],[-0.055,0.121],[-0.079,0.119],[-0.103,0.115],[-0.127,0.105],[-0.145,0.091],[-0.158,0.071],[-0.167,0.048],[-0.171,0.023],[-0.172,-0.001]],"frame":[[0,-0.088],[0.028,-0.092],[0.075,-0.108],[0.122,-0.125],[0.171,-0.136],[0.222,-0.142],[0.275,-0.143],[0.328,-0.143],[0.379,-0.136],[0.428,-0.125],[0.468,-0.095],[0.5,-0.059],[0.481,-0.026],[0.452,0.012],[0.435,0.059],[0.429,0.107],[0.401,0.139],[0.348,0.141],[0.295,0.143],[0.242,0.145],[0.189,0.146],[0.137,0.142],[0.094,0.118],[0.071,0.075],[0.056,0.027],[0.022,-0.003],[0,-0.005]],"hinge":[0.488,-0.074]},
+  thump: {"lensCx":0.258,"lensW":0.337,"lensH":0.229,"lens":[[-0.165,-0.019],[-0.154,-0.038],[-0.136,-0.052],[-0.115,-0.062],[-0.093,-0.069],[-0.071,-0.075],[-0.048,-0.081],[-0.025,-0.086],[-0.002,-0.091],[0.02,-0.096],[0.044,-0.101],[0.066,-0.107],[0.089,-0.111],[0.112,-0.113],[0.135,-0.113],[0.154,-0.105],[0.166,-0.089],[0.168,-0.068],[0.165,-0.046],[0.159,-0.022],[0.151,-0.001],[0.139,0.019],[0.123,0.036],[0.105,0.05],[0.085,0.061],[0.064,0.073],[0.044,0.082],[0.021,0.091],[0,0.099],[-0.022,0.106],[-0.045,0.112],[-0.068,0.115],[-0.091,0.115],[-0.113,0.112],[-0.135,0.105],[-0.15,0.091],[-0.159,0.07],[-0.163,0.048],[-0.167,0.025],[-0.169,0.002]],"frame":[[0,-0.091],[0.026,-0.093],[0.069,-0.107],[0.118,-0.11],[0.163,-0.119],[0.211,-0.121],[0.26,-0.121],[0.309,-0.121],[0.359,-0.121],[0.408,-0.121],[0.457,-0.121],[0.5,-0.114],[0.488,-0.076],[0.462,-0.038],[0.428,-0.009],[0.396,0.021],[0.36,0.052],[0.32,0.074],[0.279,0.092],[0.237,0.109],[0.202,0.13],[0.155,0.134],[0.124,0.114],[0.09,0.083],[0.056,0.047],[0.018,0.021],[0,0.019]],"hinge":[0.488,-0.101]},
+  splitthump: {"lensCx":0.264,"lensW":0.375,"lensH":0.249,"lens":[[-0.187,-0.005],[-0.186,-0.031],[-0.178,-0.056],[-0.164,-0.075],[-0.143,-0.089],[-0.118,-0.098],[-0.093,-0.104],[-0.068,-0.108],[-0.042,-0.11],[-0.015,-0.113],[0.011,-0.114],[0.037,-0.116],[0.064,-0.118],[0.09,-0.119],[0.116,-0.122],[0.143,-0.124],[0.166,-0.12],[0.181,-0.108],[0.187,-0.086],[0.186,-0.061],[0.181,-0.034],[0.174,-0.009],[0.165,0.016],[0.152,0.038],[0.137,0.059],[0.117,0.076],[0.095,0.092],[0.072,0.103],[0.048,0.112],[0.022,0.118],[-0.004,0.123],[-0.03,0.126],[-0.057,0.125],[-0.082,0.122],[-0.108,0.116],[-0.132,0.106],[-0.151,0.09],[-0.167,0.069],[-0.178,0.046],[-0.185,0.021]],"frame":[[0,-0.124],[0.028,-0.126],[0.081,-0.135],[0.133,-0.148],[0.182,-0.162],[0.209,-0.182],[0.265,-0.183],[0.322,-0.184],[0.38,-0.184],[0.437,-0.182],[0.492,-0.178],[0.5,-0.136],[0.489,-0.085],[0.472,-0.039],[0.451,0.009],[0.427,0.056],[0.39,0.096],[0.35,0.118],[0.299,0.134],[0.246,0.144],[0.189,0.145],[0.136,0.139],[0.095,0.115],[0.07,0.069],[0.053,0.018],[0.024,-0.024],[0,-0.03]],"hinge":[0.487,-0.162]},
+  razrwire: {"lensCx":0.269,"lensW":0.351,"lensH":0.222,"lens":[[-0.173,-0.016],[-0.161,-0.033],[-0.141,-0.044],[-0.117,-0.053],[-0.095,-0.06],[-0.072,-0.067],[-0.049,-0.072],[-0.024,-0.078],[-0.001,-0.084],[0.022,-0.089],[0.046,-0.095],[0.069,-0.1],[0.093,-0.105],[0.116,-0.108],[0.141,-0.108],[0.16,-0.102],[0.172,-0.088],[0.176,-0.067],[0.176,-0.042],[0.173,-0.018],[0.168,0.006],[0.159,0.028],[0.146,0.047],[0.13,0.064],[0.111,0.079],[0.089,0.09],[0.068,0.1],[0.045,0.106],[0.021,0.11],[-0.003,0.112],[-0.027,0.112],[-0.051,0.113],[-0.075,0.113],[-0.099,0.111],[-0.121,0.105],[-0.14,0.092],[-0.153,0.074],[-0.163,0.051],[-0.17,0.029],[-0.175,0.006]],"frame":[[0,-0.044],[0.03,-0.046],[0.082,-0.057],[0.133,-0.07],[0.183,-0.083],[0.235,-0.094],[0.288,-0.103],[0.34,-0.111],[0.393,-0.12],[0.444,-0.132],[0.495,-0.135],[0.5,-0.101],[0.464,-0.062],[0.441,0.008],[0.432,0.03],[0.419,0.049],[0.403,0.066],[0.384,0.081],[0.362,0.092],[0.341,0.102],[0.318,0.108],[0.294,0.112],[0.27,0.114],[0.246,0.114],[0.222,0.115],[0.198,0.115],[0.174,0.113],[0.141,0.104],[0.105,0.07],[0.065,0.037],[0.022,0.005],[0,0.002]],"hinge":[0.494,-0.116],"rimless":true},
+};
+
+for (const c of COLLECTIONS) for (const m of c.models) {
+  const g = TRACED[m.id];
+  if (g) Object.assign(m, { geo: g, lensCx: g.lensCx, lensW: g.lensW, lensH: g.lensH });
+}
+
+/* =========================================================================
+   DRAWING — glasses are drawn in normalised units and transformed onto the face.
+   ========================================================================= */
+// A smooth closed curve through the points (Catmull-Rom, as cubic Béziers).
+function smoothPath(p, pts) {
+  const n = pts.length, P = (i) => pts[(i + n) % n];
+  p.moveTo(P(0)[0], P(0)[1]);
+  for (let i = 0; i < n; i++) {
+    const a = P(i - 1), b = P(i), c = P(i + 1), d = P(i + 2);
+    p.bezierCurveTo(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, c[0], c[1]);
+  }
+  p.closePath();
+  return p;
+}
+// The whole frame front: the traced right half plus its mirror image.
+function frameSilhouette(m) {
+  if (m._fp) return m._fp;
+  const R = m.geo.frame, L = R.slice(1, -1).reverse().map(([x, y]) => [-x, y]);
+  return (m._fp = smoothPath(new Path2D(), [...R, ...L]));
+}
+function roundedPoly(p, pts, r) {
+  const n = pts.length;
+  const start = [(pts[n - 1][0] + pts[0][0]) / 2, (pts[n - 1][1] + pts[0][1]) / 2];
+  p.moveTo(start[0], start[1]);
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % n];
+    p.arcTo(a[0], a[1], b[0], b[1], Array.isArray(r) ? r[i] : r);
+  }
+  p.closePath();
+}
+
+// One lens for the right-hand side of the drawing (+x = outer edge, -x = nose side), centred at (0,0).
+function lensPath(m) {
+  const p = new Path2D(), hw = m.lensW / 2, hh = m.lensH / 2;
+  if (m.geo) return smoothPath(p, m.geo.lens);
+  switch (m.shape) {
+    case "holbrook":
+      roundedPoly(p, [[-hw, -hh * 0.96], [hw, -hh * 1.04], [hw * 0.9, hh * 0.84], [-hw * 0.86, hh]], [0.03, 0.04, 0.13, 0.12]); break;
+    case "frogskins":
+      roundedPoly(p, [[-hw * 0.94, -hh * 0.86], [hw * 1.02, -hh * 1.08], [hw * 0.94, hh * 0.86], [-hw * 0.74, hh * 1.02]], [0.09, 0.11, 0.2, 0.17]); break;
+    case "gascan":
+      roundedPoly(p, [[-hw, -hh], [hw, -hh], [hw * 0.97, hh * 0.86], [-hw * 0.92, hh]], [0.05, 0.08, 0.12, 0.1]); break;
+    case "eyejacket":
+      roundedPoly(p, [[-hw, -hh * 0.92], [hw, -hh * 1.04], [hw * 0.96, hh * 0.9], [-hw * 0.9, hh]], [0.1, 0.12, 0.13, 0.12]); break;
+    case "straight":
+      roundedPoly(p, [[-hw, -hh * 0.9], [hw, -hh], [hw * 0.98, hh * 0.5], [hw * 0.66, hh * 0.92], [-hw * 0.74, hh], [-hw, hh * 0.3]], [0.02, 0.03, 0.04, 0.05, 0.05, 0.03]); break;
+    case "sport":
+      p.moveTo(-hw, -hh * 0.88);
+      p.lineTo(hw * 0.94, -hh);
+      p.bezierCurveTo(hw * 1.08, -hh * 0.96, hw * 1.04, hh * 0.2, hw * 0.62, hh * 0.72);
+      p.bezierCurveTo(hw * 0.2, hh * 1.06, -hw * 0.58, hh * 1.06, -hw * 0.9, hh * 0.46);
+      p.bezierCurveTo(-hw * 1.04, hh * 0.12, -hw * 1.04, -hh * 0.6, -hw, -hh * 0.88);
+      p.closePath(); break;
+    case "juliet":
+      p.moveTo(-hw * 0.96, -hh * 0.5);
+      p.bezierCurveTo(-hw * 0.78, -hh * 1.06, hw * 0.5, -hh * 1.12, hw * 0.94, -hh * 0.7);
+      p.bezierCurveTo(hw * 1.12, -hh * 0.1, hw * 0.88, hh * 0.94, hw * 0.22, hh * 0.98);
+      p.bezierCurveTo(-hw * 0.42, hh * 1.0, -hw * 0.94, hh * 0.62, -hw * 1.0, hh * 0.02);
+      p.bezierCurveTo(-hw * 1.02, -hh * 0.22, -hw * 1.0, -hh * 0.4, -hw * 0.96, -hh * 0.5);
+      p.closePath(); break;
+    case "round":
+      p.ellipse(0, 0, hw, hh, 0, 0, Math.PI * 2); break;
+    case "minute":
+      roundedPoly(p, [[-hw, -hh * 0.72], [hw * 0.98, -hh * 1.06], [hw * 0.98, hh * 0.7], [-hw * 0.8, hh * 0.92]], [0.05, 0.09, 0.1, 0.09]); break;
+    case "fuelcell":
+      roundedPoly(p, [[-hw, -hh * 0.95], [hw, -hh * 1.05], [hw * 0.96, hh * 0.9], [-hw * 0.92, hh]], [0.07, 0.09, 0.12, 0.11]); break;
+    case "monster":
+      roundedPoly(p, [[-hw, -hh * 0.92], [hw, -hh], [hw * 0.97, hh * 0.55], [hw * 0.72, hh * 0.95], [-hw * 0.82, hh], [-hw, hh * 0.35]], [0.04, 0.05, 0.08, 0.08, 0.08, 0.05]); break;
+    case "xx":
+      roundedPoly(p, [[-hw, -hh], [hw, -hh * 1.02], [hw * 0.96, hh * 0.82], [-hw * 0.9, hh]], [0.03, 0.04, 0.09, 0.08]); break;
+  }
+  return p;
+}
+
+// A one-piece shield across both eyes, centred at (0,0); lensW is the whole shield width.
+// The right half is described once, then mirrored back to the top centre.
+function shieldPath(m) {
+  const W = m.lensW / 2, H = m.lensH / 2;
+  const S = [0, -H * 0.96];
+  const segs = [
+    [[W * 0.45, -H * 1.04], [W * 0.86, -H * 1.04], [W * 0.99, -H * 0.8]],  // brow to outer corner
+    [[W * 1.06, -H * 0.45], [W * 1.0, H * 0.35], [W * 0.84, H * 0.72]],    // outer edge
+    [[W * 0.7, H * 1.02], [W * 0.4, H * 1.06], [W * 0.24, H * 0.8]],        // under the eye
+    [[W * 0.15, H * 0.5], [W * 0.09, H * 0.02], [0, -H * 0.04]],            // up into the nose notch
+  ];
+  const p = new Path2D();
+  p.moveTo(S[0], S[1]);
+  for (const [c1, c2, e] of segs) p.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], e[0], e[1]);
+  for (let i = segs.length - 1; i >= 0; i--) {
+    const [c1, c2] = segs[i], prev = i ? segs[i - 1][2] : S;
+    p.bezierCurveTo(-c2[0], c2[1], -c1[0], c1[1], -prev[0], prev[1]);
+  }
+  p.closePath();
+  return p;
+}
+
+const tortoiseTiles = {};
+function getTortoiseTile(palette = "dark") {
+  if (tortoiseTiles[palette]) return tortoiseTiles[palette];
+  const c = document.createElement("canvas"); c.width = c.height = 160;
+  const g = c.getContext("2d");
+  const pal = palette === "blonde"
+    ? { base: "#c79a5a", spots: ["#8a5a24", "#e8c48a", "#6b3f17", "#d9ae6c", "#a8732f"] }
+    : { base: "#4e2b14", spots: ["#22100a", "#3a1d0b", "#8f531d", "#b8772f", "#170a04"] };
+  g.fillStyle = pal.base; g.fillRect(0, 0, 160, 160);
+  let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 70; i++) {
+    g.fillStyle = pal.spots[i % pal.spots.length]; g.globalAlpha = 0.35 + rnd() * 0.5;
+    g.beginPath(); g.ellipse(rnd() * 160, rnd() * 160, 4 + rnd() * 16, 3 + rnd() * 9, rnd() * Math.PI, 0, Math.PI * 2); g.fill();
+  }
+  tortoiseTiles[palette] = c; return c;
+}
+
+function frameStyle(ctx, frame, lineScale) {
+  if (frame.stops) {
+    const g = ctx.createLinearGradient(0, -0.2, 0, 0.2);
+    frame.stops.forEach((s, i) => g.addColorStop(i / (frame.stops.length - 1), s));
+    return g;
+  }
+  if (frame.kind === "tortoise") {
+    const pat = ctx.createPattern(getTortoiseTile(frame.palette), "repeat");
+    if (pat.setTransform) pat.setTransform(new DOMMatrix().scale(lineScale));
+    return pat;
+  }
+  return frame.color;
+}
+
+function rgba(c, a) { return `rgba(${c.map(Math.round).join(",")},${a})`; }
+
+function fillLens(ctx, path, lens, box, side = 1) {
+  const [x0, y0, x1, y1] = box;
+  const alpha = Math.max(0.08, Math.min(0.88, 0.94 - lens.vlt / 100 * 0.95));
+  ctx.save();
+  ctx.clip(path);
+  const g = ctx.createLinearGradient(0, y0, 0, y1);
+  if (lens.gradient) {
+    g.addColorStop(0, rgba(lens.tint, Math.min(0.92, alpha + 0.22)));
+    g.addColorStop(0.55, rgba(lens.tint, alpha * 0.72));
+    g.addColorStop(1, rgba(lens.tint, alpha * 0.22));
+  } else {
+    g.addColorStop(0, rgba(lens.tint, Math.min(0.93, alpha + 0.06)));
+    g.addColorStop(1, rgba(lens.tint, alpha * 0.9));
+  }
+  ctx.fillStyle = g;
+  ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+  if (lens.mirror) {
+    const m = lens.mirror;
+    const mg = ctx.createLinearGradient(x0, y0, x1, y1);
+    mg.addColorStop(0, rgba(m, 0.78));
+    mg.addColorStop(0.45, rgba(m.map(v => Math.min(255, v + 50)), 0.62));
+    mg.addColorStop(1, rgba(m.map(v => v * 0.55), 0.8));
+    ctx.fillStyle = mg;
+    ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+  }
+  const w = x1 - x0, h = y1 - y0, mx = (x0 + x1) / 2, my = (y0 + y1) / 2, k = lens.mirror ? 1 : 0.6;
+  // the sky: the upper part of a curved lens reflects a bright, soft band; the lower part picks up the ground
+  let g2 = ctx.createLinearGradient(0, y0, 0, y1);
+  g2.addColorStop(0, `rgba(235,242,255,${0.3 * k})`); g2.addColorStop(0.36, `rgba(235,242,255,${0.05 * k})`);
+  g2.addColorStop(0.5, "rgba(255,255,255,0)"); g2.addColorStop(0.58, "rgba(0,0,0,0.08)"); g2.addColorStop(1, "rgba(0,0,0,0.22)");
+  ctx.fillStyle = g2; ctx.fillRect(x0, y0, w, h);
+  // curvature: the lens darkens towards its edges as it bends away
+  g2 = ctx.createRadialGradient(mx, my - h * 0.12, Math.min(w, h) * 0.15, mx, my, Math.max(w, h) * 0.62);
+  g2.addColorStop(0, "rgba(0,0,0,0)"); g2.addColorStop(1, "rgba(0,0,0,0.38)");
+  ctx.fillStyle = g2; ctx.fillRect(x0, y0, w, h);
+  // the key light: one bright window reflection, always on the left of each lens as you look at it
+  const hx = mx - side * w * 0.2, hy = y0 + h * 0.3;
+  g2 = ctx.createRadialGradient(hx, hy, 0, hx, hy, w * 0.3);
+  g2.addColorStop(0, `rgba(255,255,255,${0.32 * k + 0.08})`); g2.addColorStop(0.5, `rgba(255,255,255,${0.08 * k})`); g2.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.save(); ctx.translate(hx, hy); ctx.scale(1, 0.45); ctx.translate(-hx, -hy); ctx.fillStyle = g2; ctx.fillRect(x0, y0 - h, w, h * 3); ctx.restore();
+  // a long diagonal streak across the lens
+  const s = ctx.createLinearGradient(x0, y0, x0 + w * 0.6, y1);
+  s.addColorStop(0.2, "rgba(255,255,255,0)");
+  s.addColorStop(0.27, `rgba(255,255,255,${lens.mirror ? 0.2 : 0.11})`);
+  s.addColorStop(0.31, "rgba(255,255,255,0)");
+  s.addColorStop(0.36, `rgba(255,255,255,${lens.mirror ? 0.08 : 0.05})`);
+  s.addColorStop(0.42, "rgba(255,255,255,0)");
+  ctx.fillStyle = s;
+  ctx.fillRect(x0, y0, w, h);
+  // the polished lens edge catches a thin line of light
+  ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 0.005; ctx.stroke(path);
+  ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.lineWidth = 0.0025; ctx.stroke(path);
+  ctx.restore();
+}
+
+/* Light and form on the frame front, drawn over its base colour (already clipped to the frame, lens openings cut out).
+   The key light is above and to the left: the ends wrap away and darken, the top catches light and the underside falls
+   into shade, the rim steps down into the lens groove, and gloss decides how hard the highlights are. */
+function shadeFrame(ctx, fp, frame, metal, holes) {
+  ctx.save(); ctx.clip(fp);
+  const gloss = metal ? 0.75 : (frame.sheen ?? 0.15), light = !!frame.light;
+  const box = () => ctx.fillRect(-0.6, -0.45, 1.2, 0.9);
+  let g = ctx.createLinearGradient(-0.5, 0, 0.5, 0);           // the wrap: each end turns away from the viewer
+  g.addColorStop(0, "rgba(0,0,0,0.45)"); g.addColorStop(0.13, "rgba(0,0,0,0.12)"); g.addColorStop(0.32, "rgba(0,0,0,0)");
+  g.addColorStop(0.68, "rgba(0,0,0,0)"); g.addColorStop(0.87, "rgba(0,0,0,0.16)"); g.addColorStop(1, "rgba(0,0,0,0.5)");
+  ctx.fillStyle = g; box();
+  g = ctx.createLinearGradient(0, -0.2, 0, 0.2);              // lit from above, shaded underneath
+  g.addColorStop(0, `rgba(255,255,255,${0.06 + gloss * 0.22})`); g.addColorStop(0.3, "rgba(255,255,255,0)");
+  g.addColorStop(0.62, "rgba(0,0,0,0.06)"); g.addColorStop(1, `rgba(0,0,0,${light ? 0.3 : 0.45})`);
+  ctx.fillStyle = g; box();
+  if (metal) {
+    // cast, brushed alloy: fine horizontal grain and broad bands of reflected light
+    g = ctx.createLinearGradient(0, -0.2, 0, 0.2);
+    [[0, 0.22], [0.12, -0.1], [0.22, 0.18], [0.34, -0.14], [0.5, 0.1], [0.62, -0.18], [0.78, 0.08], [1, -0.2]].forEach(([o, a]) =>
+      g.addColorStop(o, a > 0 ? `rgba(255,255,255,${a})` : `rgba(0,0,0,${-a})`));
+    ctx.fillStyle = g; box();
+    ctx.globalAlpha = 0.5; ctx.fillStyle = getGrainTile(ctx); box(); ctx.globalAlpha = 1;
+  }
+  for (const [hx, a] of [[-0.3, 1], [0.26, 0.55]]) {           // soft hot spots where the light hits the brow
+    g = ctx.createRadialGradient(hx, -0.14, 0, hx, -0.14, 0.16);
+    g.addColorStop(0, `rgba(255,255,255,${gloss * 0.42 * a})`); g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g; box();
+  }
+  // the rim steps down into the lens groove: a shadow line on the frame side, then a catch-light below the opening
+  if (holes) {
+    ctx.strokeStyle = "rgba(0,0,0,0.5)"; ctx.lineWidth = 0.014; ctx.stroke(holes);
+    ctx.save(); ctx.translate(0, 0.006);
+    ctx.strokeStyle = `rgba(255,255,255,${0.1 + gloss * 0.35})`; ctx.lineWidth = 0.004; ctx.stroke(holes);
+    ctx.restore();
+  }
+  // a crisp specular line just inside the top edge, fading out down the sides
+  g = ctx.createLinearGradient(0, -0.2, 0, 0.02);
+  g.addColorStop(0, `rgba(255,255,255,${Math.min(0.9, gloss * 1.1)})`); g.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.save(); ctx.translate(0, 0.008);
+  ctx.strokeStyle = g; ctx.lineWidth = 0.0045; ctx.stroke(fp);
+  ctx.lineWidth = 0.016; ctx.globalAlpha = 0.3; ctx.stroke(fp);
+  ctx.restore();
+  // and a dark line round the outside so the edge reads against any background
+  ctx.strokeStyle = light ? "rgba(0,0,0,0.35)" : "rgba(0,0,0,0.6)"; ctx.lineWidth = 0.006; ctx.stroke(fp);
+  ctx.restore();
+}
+let grainTile = null;
+function getGrainTile(ctx) {
+  if (!grainTile) {
+    const c = document.createElement("canvas"); c.width = 256; c.height = 64;
+    const g = c.getContext("2d"); let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < 260; i++) {
+      g.fillStyle = rnd() > 0.5 ? `rgba(255,255,255,${0.1 + rnd() * 0.25})` : `rgba(0,0,0,${0.1 + rnd() * 0.25})`;
+      g.fillRect(rnd() * 256, rnd() * 64, 30 + rnd() * 140, 0.6 + rnd() * 0.8);
+    }
+    grainTile = c;
+  }
+  const pat = ctx.createPattern(grainTile, "repeat");
+  if (pat.setTransform) pat.setTransform(new DOMMatrix().scale(1 / 600));
+  return pat;
+}
+
+// The rounded M, for the canvas: centred on (x, y), r = half its width, sx = horizontal squash from the head turn.
+const M_PATH = new Path2D("M14 52V22C14 9 27 6 34 14L50 32L66 14C73 6 86 9 86 22V52");
+function drawM(ctx, x, y, r, color, sx = 1) {
+  const k = (2 * r) / 100;
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(k / sx, k); ctx.translate(-50, -30);
+  ctx.strokeStyle = color; ctx.lineWidth = 12; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.stroke(M_PATH);
+  ctx.restore();
+}
+// The little M etched into the corner of the lens.
+function etchM(ctx, x, y, r) { drawM(ctx, x, y, r * 1.15, "rgba(255,255,255,0.42)"); }
+
+/* Draws the glasses. t = { cx, cy, w, roll, sx, shadow } in canvas pixels.
+   The drop shadow is drawn by hand (offset, translucent strokes) rather than with ctx.shadow*:
+   iPhone Safari misplaces canvas shadows when the context is scaled, which doubled the frame on phones. */
+function drawGlasses(ctx, model, frame, lens, t) {
+  ctx.save();
+  ctx.translate(t.cx, t.cy);
+  ctx.rotate(t.roll);
+  ctx.scale(t.w * t.sx, t.w);
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  const px = 1 / t.w;
+  const style = frameStyle(ctx, frame, px * 0.9);
+  const metal = !!model.metal || frame.kind === "metal";
+  const shield = !!model.shield;
+  const geo = model.geo, silhouette = !!(geo && geo.frame);
+  const rimMode = silhouette ? "none" : (model.rim || "full");
+
+  const lp = shield ? shieldPath(model) : lensPath(model);
+  const hw = model.lensW / 2, hh = model.lensH / 2, cx = shield ? 0 : model.lensCx;
+  const box = [-hw * 1.15, -hh * 1.15, hw * 1.15, hh * 1.15];
+  const rim = Math.max(model.thick, px * 1.6);
+  const inner = cx - hw;
+  // each lens is drawn in its own space: x mirrored for the left lens; a shield is drawn once
+  const sides = shield ? [[0, 1]] : [[cx, 1], [-cx, -1]];
+  const bridgeY = metal ? (model.shape === "juliet" || model.shape === "sport" ? -hh * 0.78 : -hh * 0.35)
+                        : (rimMode === "top" ? -hh * 0.86 : -hh * 0.5);
+
+  const strokeRim = (w) => {
+    if (rimMode === "none") return;
+    ctx.lineWidth = w;
+    if (rimMode === "top") {
+      ctx.save(); ctx.beginPath(); ctx.rect(-2, -2, 4, 2 + hh * (model.rimCut ?? 0.1)); ctx.clip();
+      ctx.stroke(lp); ctx.restore();
+    } else ctx.stroke(lp);
+  };
+
+  // Every solid part of the frame, drawn with one paint. "widen" thickens strokes for the soft shadow passes.
+  // both lenses in frame space, for cutting the lens openings out of a traced frame
+  const lensHoles = new Path2D();
+  for (const [tx, side] of sides) lensHoles.addPath(lp, new DOMMatrix([side, 0, 0, 1, tx, 0]));
+  const silhouetteParts = (paint, widen, detail) => {
+    const fp = frameSilhouette(model);
+    ctx.save();
+    const cut = new Path2D(); cut.rect(-3, -3, 6, 6); cut.addPath(lensHoles);
+    ctx.clip(cut, "evenodd");
+    ctx.fillStyle = paint; ctx.fill(fp);
+    if (widen > 1) { ctx.strokeStyle = paint; ctx.lineWidth = (widen - 1) * 0.012; ctx.stroke(fp); }
+    if (detail) {
+      if (geo.jaw) {
+        // the lower jaw in a second colour, clipped to the frame
+        const jaw = new Path2D();
+        for (const s of [1, -1]) { const pts = geo.jaw.map(([x, y]) => [s * x, y]); jaw.moveTo(...pts[0]); pts.slice(1).forEach(q => jaw.lineTo(...q)); jaw.closePath(); }
+        ctx.save(); ctx.clip(fp); ctx.fillStyle = "#16181b"; ctx.fill(jaw); ctx.restore();
+      }
+      shadeFrame(ctx, fp, frame, metal, lensHoles);
+      for (const [bx, by, rx, ry] of geo.boss || []) for (const s of [1, -1]) {
+        ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(s * bx, by + ry * 0.25, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = metal ? "rgba(255,255,255,0.4)" : "rgba(255,255,255,0.2)"; ctx.beginPath(); ctx.ellipse(s * bx, by - ry * 0.15, rx * 0.85, ry * 0.7, 0, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+  };
+
+  const frameParts = (paint, widen, detail) => {
+    if (silhouette) return silhouetteParts(paint, widen, detail);
+    ctx.strokeStyle = paint; ctx.fillStyle = paint;
+    for (const [tx, side] of sides) {
+      for (const s of shield ? [1, -1] : [side]) {
+        // temples and hinges (a shield draws both of its own)
+        ctx.save(); ctx.translate(tx, 0); ctx.scale(s, 1);
+        const edge = shield ? hw * 0.9 : hw * 0.88, reach = shield ? 0.52 : 0.5 - cx + 0.02;
+        if (metal) {
+          ctx.lineWidth = rim * widen;
+          ctx.beginPath(); ctx.moveTo(hw * 0.97, -hh * 0.55); ctx.lineTo(reach, -hh * 0.62); ctx.stroke();
+          ctx.beginPath(); ctx.arc(reach - 0.016, -hh * 0.61, rim * 1.3, 0, Math.PI * 2); ctx.fill();
+        } else {
+          const topY = shield ? -hh * 0.86 : -hh * 0.98;
+          ctx.fillRect(edge, topY, reach - edge, rim * 1.35);
+        }
+        ctx.restore();
+      }
+      ctx.save(); ctx.translate(tx, 0); ctx.scale(side, 1);
+      strokeRim(rim * widen);
+      if (detail && !metal && frame.sheen && rimMode !== "none") {
+        ctx.save();
+        ctx.strokeStyle = `rgba(255,255,255,${frame.sheen})`; ctx.translate(0, -rim * 0.2);
+        strokeRim(rim * 0.22); ctx.restore();
+      }
+      ctx.restore();
+    }
+    // bridge (a shield is its own bridge)
+    if (shield) return;
+    if (model.xBridge) {
+      const bx = inner + 0.03, by = -hh * 0.5, bh = hh * 0.32;
+      ctx.lineWidth = rim * 1.05 * widen;
+      ctx.beginPath(); ctx.moveTo(-bx, by - bh); ctx.lineTo(bx, by + bh); ctx.moveTo(-bx, by + bh); ctx.lineTo(bx, by - bh); ctx.stroke();
+    } else if (metal) {
+      ctx.lineWidth = rim * 1.1 * widen;
+      const by = bridgeY;
+      ctx.beginPath(); ctx.moveTo(-inner - 0.01, by); ctx.quadraticCurveTo(0, by - 0.035, inner + 0.01, by); ctx.stroke();
+    } else {
+      const by = bridgeY;
+      ctx.lineWidth = rim * 1.1 * widen;
+      ctx.beginPath(); ctx.moveTo(-inner - 0.02, by); ctx.quadraticCurveTo(0, by - 0.03, inner + 0.02, by); ctx.stroke();
+    }
+  };
+
+  /* Temples, drawn in perspective: each arm runs back from its hinge to the ear.
+     t.ys is the signed sine of the head turn (positive when the image-left ear faces the camera);
+     t.el / t.er are the ear points in canvas pixels when known. The far arm is drawn first, in shade: on a head only the
+     piece behind the hinge shows before it turns away round the skull; floating glasses (t.floating) show all of it. */
+  const ys = t.ys || 0, sxv = Math.max(0.35, t.sx);
+  const hingeY = metal ? -hh * 0.62 : (shield ? -hh * 0.86 : -hh * 0.98) + rim * 0.675;
+  const toLocal = (q) => {
+    const dx = q[0] - t.cx, dy = q[1] - t.cy, c = Math.cos(t.roll), sn = Math.sin(t.roll);
+    return [(dx * c + dy * sn) / (t.w * t.sx), (-dx * sn + dy * c) / t.w];
+  };
+  const side3d = Math.min(1, Math.abs(ys) * 2.2);           // how much of the arm's flat side faces us
+  const armW = (model.templeW || (metal ? rim * 1.3 : Math.max(rim * 1.3, 0.044))) * (0.45 + 0.55 * side3d);
+  const arms = [];
+  for (const sd of [-1, 1]) {
+    const far = sd * ys > 0.06;
+    // how much of the far arm shows: all of it on floating glasses, less as a head turns further away
+    const vis = !far || t.floating ? 1 : Math.max(0.35, Math.min(1, 1 - (Math.abs(ys) - 0.06) * 1.3));
+    const h = geo && geo.hinge ? [sd * geo.hinge[0], geo.hinge[1]] : [sd * 0.515, hingeY];
+    const ear = sd < 0 ? t.el : t.er;
+    let e;
+    if (ear && !far) {
+      e = toLocal(ear);
+      // landmarks sit at the ear's root; the arm rests on top of the ear and runs a little past it
+      if (!t.earExact) { e[1] -= 0.05; e = [h[0] + (e[0] - h[0]) * 1.1, h[1] + (e[1] - h[1]) * 1.1]; }
+    } else if (far) {
+      // the far arm runs back across the far lens: a full temple length foreshortened by the turn, rising a little
+      // because these views look down on the glasses slightly
+      e = [sd * 0.52 - ys * 1.05 / sxv, h[1] - 0.035];
+    } else e = [sd * 0.55 - ys * 0.7 / sxv, h[1] + 0.02];
+    if (!far && (e[0] - h[0]) * sd < 0.01) e[0] = h[0] + sd * 0.01;
+    arms.push({ h, e, far, vis, bend: t.bend !== false && side3d > 0.25 && vis === 1 });
+  }
+  arms.sort((a, b) => b.far - a.far);      // far arm first, so the near one and the frame sit over it
+  const templeParts = (paint, widen, detail, farOnly) => {
+    for (const arm of arms) {
+      const { h, far, vis, bend } = arm;
+      if (farOnly && !far) continue;
+      // the far arm is seen edge-on, so it is narrower
+      const k = far ? 0.75 : 1, w0 = armW * widen * k;
+      let w1 = armW * 0.62 * widen * k;
+      // a gently arched band, tapering towards the ear (cut short where the head hides the rest)
+      const mx0 = (h[0] + arm.e[0]) / 2, my0 = (h[1] + arm.e[1]) / 2 - Math.abs(arm.e[0] - h[0]) * 0.06;
+      const along = (u) => [(1 - u) * (1 - u) * h[0] + 2 * (1 - u) * u * mx0 + u * u * arm.e[0], (1 - u) * (1 - u) * h[1] + 2 * (1 - u) * u * my0 + u * u * arm.e[1]];
+      const e = vis < 1 ? along(vis) : arm.e;
+      const mx = vis < 1 ? h[0] + (mx0 - h[0]) * vis : mx0, my = vis < 1 ? h[1] + (my0 - h[1]) * vis : my0;
+      if (vis < 1) w1 = w0 + (w1 - w0) * vis;
+      const band = new Path2D();
+      band.moveTo(h[0], h[1] - w0 / 2);
+      band.quadraticCurveTo(mx, my - (w0 + w1) / 4, e[0], e[1] - w1 / 2);
+      if (vis < 1) band.arc(e[0], e[1], w1 / 2, -Math.PI / 2, Math.PI / 2, e[0] < h[0]);
+      else band.lineTo(e[0], e[1] + w1 / 2);
+      band.quadraticCurveTo(mx, my + (w0 + w1) / 4, h[0], h[1] + w0 / 2);
+      band.closePath();
+      ctx.fillStyle = paint; ctx.fill(band);
+      if (far) {
+        if (detail) {
+          // in the shade of the head, and darker still where it turns away
+          const g = ctx.createLinearGradient(h[0], h[1], e[0], e[1]);
+          g.addColorStop(0, "rgba(0,0,0,0.3)"); g.addColorStop(1, `rgba(0,0,0,${vis < 1 ? 0.75 : 0.45})`);
+          ctx.fillStyle = g; ctx.fill(band);
+          if (!metal && frame.sheen) {
+            ctx.strokeStyle = `rgba(255,255,255,${frame.sheen * 0.4})`; ctx.lineWidth = w0 * 0.1;
+            ctx.beginPath(); ctx.moveTo(h[0], h[1] - w0 * 0.3); ctx.quadraticCurveTo(mx, my - w0 * 0.28, e[0], e[1] - w1 * 0.3); ctx.stroke();
+          }
+        }
+        if (bend) {
+          const dx = Math.sign(e[0] - h[0]) * 0.04;
+          ctx.strokeStyle = paint; ctx.lineWidth = w1 * 0.95; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(e[0], e[1]); ctx.quadraticCurveTo(e[0] + dx * 1.2, e[1] + 0.005, e[0] + dx * 1.4, e[1] + 0.07); ctx.stroke();
+          if (detail) { ctx.strokeStyle = "rgba(0,0,0,0.45)"; ctx.stroke(); }
+        }
+        if (farOnly) {
+          // seen through the tinted lens: a pale rim of light so it reads against the dark glass
+          ctx.strokeStyle = "rgba(225,232,240,0.45)"; ctx.lineWidth = Math.max(0.003, w0 * 0.08); ctx.stroke(band);
+        }
+        continue;
+      }
+      if (model.audio === "bt") {
+        // the Bluetooth module swells out of the arm
+        const [qx, qy] = along(0.6);
+        ctx.beginPath(); ctx.ellipse(qx, qy, Math.abs(e[0] - h[0]) * 0.2, w0 * 0.85, 0, 0, Math.PI * 2); ctx.fill();
+        if (detail) {
+          ctx.fillStyle = "#3aa0ff"; ctx.beginPath(); ctx.arc(qx + Math.sign(e[0] - h[0]) * Math.abs(e[0] - h[0]) * 0.1, qy, w0 * 0.14, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(58,160,255,0.25)"; ctx.beginPath(); ctx.arc(qx + Math.sign(e[0] - h[0]) * Math.abs(e[0] - h[0]) * 0.1, qy, w0 * 0.32, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      if (model.audio === "buds") {
+        // an earbud on a short swivel arm, hanging just in front of the ear
+        const [qx, qy] = along(0.84), len = 0.075 * widen;
+        ctx.strokeStyle = detail ? "#2a2d32" : paint; ctx.lineWidth = w1 * 0.4; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(qx, qy); ctx.lineTo(qx, qy + len); ctx.stroke();
+        ctx.fillStyle = detail ? "#1c1e22" : paint;
+        ctx.beginPath(); ctx.ellipse(qx, qy + len, w1 * 0.75 / sxv, w1 * 0.75, 0, 0, Math.PI * 2); ctx.fill();
+        if (detail) {
+          ctx.strokeStyle = "rgba(200,206,214,0.8)"; ctx.lineWidth = w1 * 0.14;
+          ctx.beginPath(); ctx.ellipse(qx, qy + len, w1 * 0.5 / sxv, w1 * 0.5, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.fillStyle = paint;
+      }
+      if (bend) {
+        // the tip curls down behind the ear
+        const dx = Math.sign(e[0] - h[0]) * 0.06;
+        ctx.strokeStyle = paint; ctx.lineWidth = w1 * 0.95; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(e[0], e[1]); ctx.quadraticCurveTo(e[0] + dx * 1.2, e[1] + 0.005, e[0] + dx * 1.4, e[1] + 0.085); ctx.stroke();
+      }
+      if (detail) {
+        if (!metal && frame.sheen) {
+          ctx.strokeStyle = `rgba(255,255,255,${frame.sheen * 0.8})`; ctx.lineWidth = w0 * 0.12;
+          ctx.beginPath(); ctx.moveTo(h[0], h[1] - w0 * 0.32); ctx.quadraticCurveTo(mx, my - w0 * 0.3, e[0], e[1] - w1 * 0.32); ctx.stroke();
+        }
+        if (model.templeSlot && side3d > 0.3) {
+          const [ax, ay] = along(0.5), [bx, by] = along(0.8);
+          ctx.strokeStyle = "rgba(0,0,0,0.6)"; ctx.lineWidth = w0 * 0.26; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+        }
+        if (!metal && side3d > 0.3) {
+          // the rounded M on the side of the arm
+          const ox = h[0] + (e[0] - h[0]) * 0.3, oy = h[1] + (e[1] - h[1]) * 0.3 - Math.abs(e[0] - h[0]) * 0.035;
+          drawM(ctx, ox, oy, w0 * 0.55, frame.light ? "rgba(40,44,50,0.85)" : "rgba(215,220,226,0.9)", sxv);
+        }
+      }
+    }
+  };
+  if (t.shadow) {
+    for (const [dy, alpha, widen] of [[0.016, 0.10, 1.6], [0.009, 0.16, 1.2]]) {
+      ctx.save(); ctx.translate(0, dy); templeParts(`rgba(0,0,0,${alpha})`, widen, false); ctx.restore();
+    }
+  }
+  templeParts(style, 1, true);
+
+  for (const [tx, side] of sides) {
+    ctx.save(); ctx.translate(tx, 0); ctx.scale(side, 1);
+    fillLens(ctx, lp, lens, box, side);
+    ctx.restore();
+  }
+  // the far arm shows through the lens, softened by the tint
+  if (arms.some(a => a.far)) {
+    ctx.save(); ctx.clip(lensHoles); ctx.globalAlpha = 0.75;
+    templeParts(style, 1, true, true);
+    ctx.restore();
+  }
+  if (geo && geo.rimless) {
+    // the exposed lens edge catches the light
+    ctx.strokeStyle = "rgba(225,232,240,0.55)"; ctx.lineWidth = Math.max(0.0035, px * 1.1); ctx.stroke(lensHoles);
+  }
+  // etched mark on the wearer's left lens
+  etchM(ctx, shield ? hw * 0.6 : cx + hw * 0.52, -hh * (shield ? 0.52 : 0.6), 0.014);
+
+  if (t.shadow) {
+    // two soft passes, offset downwards, standing in for a blurred shadow
+    for (const [dy, alpha, widen] of [[0.018, 0.10, 2.4], [0.011, 0.16, 1.4]]) {
+      ctx.save(); ctx.translate(0, dy);
+      frameParts(`rgba(0,0,0,${alpha})`, widen, false);
+      ctx.restore();
+    }
+  }
+  frameParts(style, 1, true);
+
+  if (geo && geo.vents) {
+    // vent openings cut into the lens edge
+    for (const [vx, vy] of geo.vents) for (const s of [1, -1]) {
+      ctx.fillStyle = "rgba(240,244,248,0.7)"; ctx.beginPath(); ctx.ellipse(s * vx, vy, 0.011, 0.007, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.lineWidth = 0.002; ctx.stroke();
+    }
+  } else if (model.vents && !silhouette) {
+    ctx.fillStyle = "rgba(8,9,11,0.6)";
+    for (const [tx, side] of sides) {
+      ctx.save(); ctx.translate(tx, 0); ctx.scale(side, 1);
+      for (const [vx, vy] of [[hw * 0.3, -hh * 0.76], [hw * 0.6, -hh * 0.72]]) {
+        ctx.beginPath(); ctx.roundRect(vx - 0.026, vy - 0.006, 0.052, 0.012, 0.006); ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  const dots = (pts, r, fill, hi) => {
+    for (const [x, y] of pts) {
+      ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = hi; ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.45, 0, Math.PI * 2); ctx.fill();
+    }
+  };
+  if (model.rivets && !silhouette) {
+    const y = -hh * 0.78, xs = [hw * 0.74, hw * 0.88].map(v => cx + v);
+    dots(xs.flatMap(x => [[x, y], [-x, y]]), Math.max(0.007, rim * 0.2), "#9aa2ab", "rgba(255,255,255,0.85)");
+  }
+  if (model.bolts && metal && !silhouette) {
+    const x = cx + hw * 0.97, y = -hh * 0.55;
+    dots([[x, y], [-x, y], [inner + 0.004, bridgeY], [-inner - 0.004, bridgeY]], rim * 0.32, "rgba(20,22,26,0.85)", "rgba(255,255,255,0.5)");
+  }
+  if (metal && !silhouette) {
+    ctx.fillStyle = "rgba(235,240,245,0.5)";
+    for (const s of [1, -1]) { ctx.beginPath(); ctx.ellipse(s * (inner + 0.012), hh * 0.15, 0.01, 0.022, 0, 0, Math.PI * 2); ctx.fill(); }
+  }
+  ctx.restore();
+}
+
+/* =========================================================================
+   APP STATE + UI
+   ========================================================================= */
+const $ = (id) => document.getElementById(id);
+const view = $("view"), vctx = view.getContext("2d");
+const state = {
+  brand: COLLECTIONS[0], model: COLLECTIONS[0].models[0], frame: COLLECTIONS[0].models[0].frames[0], lens: COLLECTIONS[0].models[0].lenses[0],
+  mode: "demo", facing: "user", stream: null, video: null, photo: null,
+  landmarker: null, landmarkerMode: null, lastFace: null, smooth: null, lastSeen: 0,
+  tune: { size: 1, y: 0, x: 0 }, looks: 0,
+};
+const DEMO_STATUS = "Marketismo android · display head";
+
+function swatchBg(key, isLens) {
+  if (isLens) {
+    const l = LENSES[key];
+    if (l.mirror) return `linear-gradient(135deg, ${rgba(l.mirror, 1)}, ${rgba(l.mirror.map(v => Math.min(255, v + 60)), 1)} 45%, ${rgba(l.mirror.map(v => v * 0.5), 1)})`;
+    if (l.gradient) return `linear-gradient(180deg, ${rgba(l.tint, 1)}, ${rgba(l.tint, 0.22)})`;
+    const a = Math.max(0.35, 1 - l.vlt / 100);
+    return `radial-gradient(circle at 35% 30%, rgba(255,255,255,.3), transparent 42%), ${rgba(l.tint, a)}`;
+  }
+  const f = FRAMES[key];
+  if (f.stops) return `linear-gradient(160deg, ${f.stops.join(",")})`;
+  if (f.kind === "tortoise") return `url(${getTortoiseTile(f.palette).toDataURL()}) center/70px`;
+  return `radial-gradient(circle at 35% 30%, rgba(255,255,255,${f.sheen + 0.1}), transparent 45%), ${f.color}`;
+}
+
+function renderHouses() {
+  const el = $("houses"); el.innerHTML = "";
+  for (const b of COLLECTIONS) {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "house"; btn.setAttribute("aria-pressed", b === state.brand);
+    const n = document.createElement("span"); n.textContent = b.name;
+    const s = document.createElement("small"); s.textContent = b.tag;
+    btn.append(n, s);
+    btn.onclick = () => {
+      state.brand = b; document.documentElement.dataset.brand = b.id;
+      selectModel(b.models[0]); renderHouses();
+    };
+    el.appendChild(btn);
+  }
+}
+
+function renderModels() {
+  const el = $("models"); el.innerHTML = "";
+  for (const m of state.brand.models) {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "model"; btn.setAttribute("aria-pressed", m === state.model);
+    btn.setAttribute("aria-label", m.name);
+    const tile = document.createElement("span"); tile.className = "tile";
+    const c = document.createElement("canvas"); c.width = 250; c.height = 100;
+    tile.appendChild(c);
+    const name = document.createElement("b"); name.textContent = m.name;
+    btn.append(tile, name);
+    btn.onclick = () => selectModel(m);
+    el.appendChild(btn);
+    const frameKey = m.frames.includes(state.frame) ? state.frame : m.frames[0];
+    const lensKey = m.lenses.includes(state.lens) ? state.lens : m.lenses[0];
+    drawGlasses(c.getContext("2d"), m, FRAMES[frameKey], LENSES[lensKey], { cx: 146, cy: 48, w: 176, roll: 0, sx: 0.95, ys: 0.22, shadow: false, floating: true });
+  }
+}
+
+function renderSwatches(elId, keys, current, isLens, onPick) {
+  const el = $(elId); el.innerHTML = "";
+  for (const k of keys) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "sw"; b.style.background = swatchBg(k, isLens);
+    const label = (isLens ? LENSES : FRAMES)[k].name;
+    b.title = label; b.setAttribute("aria-label", label); b.setAttribute("aria-pressed", k === current);
+    b.onclick = () => onPick(k);
+    el.appendChild(b);
+  }
+}
+
+function selectModel(m) {
+  state.model = m;
+  if (!m.frames.includes(state.frame)) state.frame = m.frames[0];
+  if (!m.lenses.includes(state.lens)) state.lens = m.lenses[0];
+  renderAll();
+}
+
+function renderAll() {
+  const b = state.brand, m = state.model, f = FRAMES[state.frame], l = LENSES[state.lens];
+  renderModels();
+  renderSwatches("frames", m.frames, state.frame, false, (k) => { state.frame = k; renderAll(); });
+  renderSwatches("lenses", m.lenses, state.lens, true, (k) => { state.lens = k; renderAll(); });
+  $("eyebrow").textContent = `${b.name} · ${m.era}`;
+  $("specEra").textContent = `${m.era} · discontinued`;
+  $("modelName").textContent = m.name;
+  $("modelDesc").textContent = m.desc;
+  const tech = $("tech"); tech.innerHTML = "";
+  m.tech.forEach((t, i) => { if (i) tech.appendChild(document.createElement("i")); tech.append(t); });
+  $("modelCount").textContent = `${b.models.indexOf(m) + 1} / ${b.models.length}`;
+  $("frameVal").textContent = f.name;
+  $("lensVal").textContent = l.name;
+  $("specHouse").textContent = b.line;
+  $("specFrame").textContent = `${f.name}, ${f.kind === "metal" ? "X Metal alloy" : "O Matter"}`;
+  $("specLens").textContent = l.name;
+  $("specCat").textContent = `Category ${l.cat}`;
+  $("specVlt").textContent = `≈ ${l.vlt}% · UV400`;
+  if (state.mode !== "camera") drawFrame();
+}
+
+/* ---------- face tracking (MediaPipe Face Landmarker) ---------- */
+const MP_VER = "0.10.14";
+let mpPromise = null;
+function loadLandmarker() {
+  if (mpPromise) return mpPromise;
+  mpPromise = (async () => {
+    const vision = await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/vision_bundle.mjs`);
+    const files = await vision.FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/wasm`);
+    const opts = (delegate) => ({
+      baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task", delegate },
+      runningMode: "VIDEO", numFaces: 1,
+    });
+    let lm;
+    try { lm = await vision.FaceLandmarker.createFromOptions(files, opts("GPU")); }
+    catch (e) { lm = await vision.FaceLandmarker.createFromOptions(files, opts("CPU")); }
+    state.landmarker = lm; state.landmarkerMode = "VIDEO";
+    return lm;
+  })();
+  mpPromise.catch(() => { mpPromise = null; });
+  return mpPromise;
+}
+async function setRunningMode(mode) {
+  if (state.landmarkerMode !== mode) { await state.landmarker.setOptions({ runningMode: mode }); state.landmarkerMode = mode; }
+}
+
+function mid(a, b) { return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: ((a.z || 0) + (b.z || 0)) / 2 }; }
+// Turns 478 face landmarks into a placement for the glasses.
+function placementFromLandmarks(lm, W, H) {
+  const P = (i) => ({ x: lm[i].x * W, y: lm[i].y * H, z: lm[i].z * W });
+  const L = P(127), R = P(356);
+  const eL = mid(P(33), P(133)), eR = mid(P(362), P(263));
+  const bridge = P(168);
+  const dx = R.x - L.x, dy = R.y - L.y, dz = R.z - L.z;
+  const d2 = Math.hypot(dx, dy), d3 = Math.hypot(dx, dy, dz);
+  const eyeMid = mid(eL, eR);
+  return {
+    cx: eyeMid.x + (bridge.x - eyeMid.x) * 0.35,
+    cy: eyeMid.y + (bridge.y - eyeMid.y) * 0.25,
+    w: d3 * 0.98,
+    roll: Math.atan2(eR.y - eL.y, eR.x - eL.x),
+    sx: Math.max(0.35, Math.min(1, d2 / d3)),
+    ys: dz / d3,
+    el: [P(234).x, P(234).y], er: [P(454).x, P(454).y],
+  };
+}
+function smoothPlacement(p) {
+  if (!state.smooth) { state.smooth = { ...p }; return state.smooth; }
+  const s = state.smooth, a = 0.55;
+  for (const k of ["cx", "cy", "w", "roll", "sx", "ys"]) s[k] = s[k] + (p[k] - s[k]) * a;
+  for (const k of ["el", "er"]) s[k] = s[k].map((v, i) => v + (p[k][i] - v) * a);
+  return s;
+}
+function applyTune(p) {
+  const ox = state.tune.x * p.w * 0.01, oy = state.tune.y * p.w * 0.008;
+  return { ...p, w: p.w * state.tune.size,
+    cx: p.cx + ox * Math.cos(p.roll) - oy * Math.sin(p.roll),
+    cy: p.cy + ox * Math.sin(p.roll) + oy * Math.cos(p.roll), shadow: true };
+}
+
+/* ---------- campaign android (shown before the camera starts) ----------
+   A brushed-steel android with brass patina, machined seams and ear units, after early-2000s eyewear print campaigns.
+   Rendered in three.js from the Lee Perry-Smith head scan (Infinite-Realities, CC BY 3.0); the render ships in android.js
+   as a transparent WebP data URI so the page also works when opened from a local folder. The black studio backdrop is drawn here. */
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+// Where the glasses sit on the render, as fractions of its width and height (measured with face tracking on the scan).
+// ys = head turn (sine), el = where the near temple meets the ear unit.
+const ANDROID_FIT = { cx: 0.6409, cy: 0.5879, w: 0.3505, roll: 0.0542, sx: 0.877, ys: 0.48, el: [0.381, 0.545] };
+const FACE_X = 0.56;   // where the face sits across the stage, leaving the back of the head room on the left
+const android = { img: null };
+if (window.ANDROID_SRC) {
+  const im = new Image();
+  im.onload = () => { android.img = im; if (state.mode === "demo") drawFrame(); };
+  im.src = window.ANDROID_SRC;
+}
+
+function drawAndroid(ctx, W, H, t) {
+  const still = reduceMotion.matches;
+  if (!android.img) { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); return null; }
+  const im = android.img, iw = im.naturalWidth, ih = im.naturalHeight, F = ANDROID_FIT;
+  // a slow studio-camera drift: barely-there zoom and pan
+  const z = 1.04 + (still ? 0 : Math.sin(t / 6000) * 0.02);
+  const s = (H * z) / ih, dw = iw * s, dh = ih * s;
+  const dx = W * FACE_X - F.cx * dw + (still ? 0 : Math.sin(t / 7300) * W * 0.006);
+  const dy = (H - dh) / 2 + H * 0.02 + (still ? 0 : Math.cos(t / 8100) * H * 0.006);
+  const hx = dx + F.cx * dw, hy = dy + F.cy * dh;
+
+  // black studio void, with a soft grey pool of light behind the head
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+  const g = ctx.createRadialGradient(hx - dw * 0.1, hy - dh * 0.2, 0, hx - dw * 0.1, hy - dh * 0.2, dw * 0.55);
+  g.addColorStop(0, "rgba(120,126,136,0.20)"); g.addColorStop(0.5, "rgba(60,64,72,0.08)"); g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  ctx.drawImage(im, dx, dy, dw, dh);
+  return { cx: hx, cy: hy, w: F.w * dw, roll: F.roll, sx: F.sx, ys: F.ys,
+    el: [dx + F.el[0] * dw, dy + F.el[1] * dh], earExact: true, bend: false };
+}
+
+function drawFrame(now = performance.now()) {
+  const m = state.model, f = FRAMES[state.frame], l = LENSES[state.lens];
+  if (state.mode === "demo") {
+    if (view.width !== 960) { view.width = 960; view.height = 720; }
+    const p = drawAndroid(vctx, view.width, view.height, now);
+    if (p) drawGlasses(vctx, m, f, l, applyTune(p));
+  } else if (state.mode === "photo" && state.photo) {
+    vctx.drawImage(state.photo, 0, 0, view.width, view.height);
+    if (state.lastFace) drawGlasses(vctx, m, f, l, applyTune(state.lastFace));
+  }
+}
+
+let lastVideoTime = -1;
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (state.mode === "demo") { drawFrame(now); return; }
+  if (state.mode !== "camera") return;
+  const v = state.video;
+  if (!v || v.readyState < 2) return;
+  if (view.width !== v.videoWidth) { view.width = v.videoWidth; view.height = v.videoHeight; }
+  vctx.drawImage(v, 0, 0, view.width, view.height);
+  if (state.landmarker && v.currentTime !== lastVideoTime) {
+    lastVideoTime = v.currentTime;
+    try {
+      const res = state.landmarker.detectForVideo(v, now);
+      const face = res.faceLandmarks && res.faceLandmarks[0];
+      if (face) { state.lastFace = smoothPlacement(placementFromLandmarks(face, view.width, view.height)); state.lastSeen = now; }
+    } catch (e) { /* skip a frame */ }
+  }
+  const seen = state.lastFace && now - state.lastSeen < 400;
+  if (seen) drawGlasses(vctx, state.model, FRAMES[state.frame], LENSES[state.lens], applyTune(state.lastFace));
+  if (state.landmarker) setStatus(seen ? "live" : "lost", seen ? "Live fitting" : "Look into the camera");
+}
+
+function setStatus(cls, text) {
+  $("status").className = "status caps" + (cls ? " " + cls : "");
+  if ($("statusText").textContent !== text) $("statusText").textContent = text;
+}
+function showError(msg) { const e = $("err"); e.textContent = msg; e.hidden = !msg; }
+
+/* ---------- camera ---------- */
+async function startCamera() {
+  showError("");
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showError("This browser can't open the camera here. Open the page over https, or use a photo.");
+    return;
+  }
+  stopCamera(false);
+  setStatus("", "Waiting for camera permission");
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: state.facing, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+    state.stream = stream;
+    const v = state.video || document.createElement("video");
+    v.playsInline = true; v.muted = true; v.srcObject = stream;
+    await v.play();
+    state.video = v; state.mode = "camera"; state.smooth = null; state.lastFace = null;
+    view.classList.toggle("mirrored", state.facing === "user"); view.classList.remove("draggable");
+    $("stageCta").hidden = true;
+    $("btnCamera").querySelector("span").textContent = "Stop camera";
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      $("btnFlip").hidden = devices.filter(d => d.kind === "videoinput").length < 2;
+    } catch (e) {}
+    setStatus("", "Preparing the fitting");
+    try { await loadLandmarker(); await setRunningMode("VIDEO"); }
+    catch (e) { showError("Face tracking couldn't load. Check your internet connection and try again."); setStatus("lost", "Tracking unavailable"); }
+  } catch (e) {
+    state.mode = "demo";
+    const denied = e && (e.name === "NotAllowedError" || e.name === "SecurityError");
+    showError(denied
+      ? "Camera access is blocked. Allow the camera for this page in your browser's address bar, then try again, or use a photo."
+      : "No camera was found, or another app is using it. Close that app and try again, or use a photo.");
+    setStatus("", DEMO_STATUS);
+  }
+}
+function stopCamera(toDemo = true) {
+  if (state.stream) state.stream.getTracks().forEach(t => t.stop());
+  state.stream = null;
+  if (toDemo) {
+    state.mode = "demo"; view.classList.remove("mirrored", "draggable");
+    $("stageCta").hidden = false; $("btnFlip").hidden = true;
+    $("btnCamera").querySelector("span").textContent = "Camera";
+    setStatus("", DEMO_STATUS);
+  }
+}
+
+/* ---------- photo ---------- */
+async function usePhoto(file) {
+  showError("");
+  const img = new Image();
+  img.src = URL.createObjectURL(file);
+  try { await img.decode(); } catch (e) { showError("That file couldn't be opened as an image. Try a JPG or PNG."); return; }
+  stopCamera(false);
+  const k = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
+  view.width = Math.round(img.naturalWidth * k); view.height = Math.round(img.naturalHeight * k);
+  view.classList.remove("mirrored");
+  state.mode = "photo"; state.photo = img; state.lastFace = null; state.smooth = null;
+  view.classList.add("draggable");
+  $("stageCta").hidden = true; $("btnFlip").hidden = true;
+  $("btnCamera").querySelector("span").textContent = "Camera";
+  const manual = () => {
+    state.lastFace = { cx: view.width / 2, cy: view.height * 0.42, w: Math.min(view.width, view.height) * 0.42, roll: 0, sx: 1 };
+    setStatus("live", "Drag the glasses into place");
+    $("tune").hidden = false; $("btnTune").setAttribute("aria-expanded", "true");
+  };
+  if (NO_CAMERA) { manual(); drawFrame(); return; }
+  setStatus("", "Finding your face");
+  drawFrame();
+  try {
+    await loadLandmarker(); await setRunningMode("IMAGE");
+    const res = state.landmarker.detect(view);
+    const face = res.faceLandmarks && res.faceLandmarks[0];
+    if (face) { state.lastFace = placementFromLandmarks(face, view.width, view.height); setStatus("live", "Photo fitting · drag to adjust"); }
+    else { manual(); showError("No face was found automatically. Drag the glasses onto your eyes and use Adjust fit for size."); }
+  } catch (e) {
+    manual(); showError("Face tracking couldn't load. Drag the glasses onto your eyes and use Adjust fit for size.");
+  }
+  drawFrame();
+}
+
+/* Drag the glasses in photo mode. The canvas is shown with object-fit: cover, so map screen points back to canvas pixels. */
+let drag = null;
+function toCanvas(e) {
+  const r = view.getBoundingClientRect(), k = Math.max(r.width / view.width, r.height / view.height);
+  return { x: (e.clientX - r.left - (r.width - view.width * k) / 2) / k, y: (e.clientY - r.top - (r.height - view.height * k) / 2) / k };
+}
+view.addEventListener("pointerdown", (e) => {
+  if (state.mode !== "photo" || !state.lastFace) return;
+  drag = { p: toCanvas(e), cx: state.lastFace.cx, cy: state.lastFace.cy };
+  view.setPointerCapture(e.pointerId); e.preventDefault();
+});
+view.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const p = toCanvas(e);
+  state.lastFace.cx = drag.cx + (p.x - drag.p.x); state.lastFace.cy = drag.cy + (p.y - drag.p.y);
+  drawFrame();
+});
+const endDrag = () => { drag = null; };
+view.addEventListener("pointerup", endDrag); view.addEventListener("pointercancel", endDrag);
+
+/* ---------- saved looks ---------- */
+function saveLook() {
+  if (state.mode === "demo") drawFrame();
+  // portrait crop (4:5) around the centre, matching the selection cards
+  const sw = view.width, sh = view.height;
+  const cw = Math.min(sw, sh * 0.8), ch = cw / 0.8;
+  const out = document.createElement("canvas");
+  out.width = Math.round(cw); out.height = Math.round(Math.min(ch, sh));
+  const o = out.getContext("2d");
+  const sx = (sw - out.width) / 2, sy = (sh - out.height) / 2;
+  if (view.classList.contains("mirrored")) { o.translate(out.width, 0); o.scale(-1, 1); }
+  o.drawImage(view, sx, sy, out.width, out.height, 0, 0, out.width, out.height);
+  const url = out.toDataURL("image/jpeg", 0.92);
+  const collection = state.brand.name, name = state.model.name;
+  const detail = `${FRAMES[state.frame].name} · ${LENSES[state.lens].name}`;
+  const row = $("looks");
+  row.querySelector(".empty")?.remove();
+  const card = document.createElement("figure"); card.className = "look";
+  const img = document.createElement("img"); img.src = url; img.alt = `${name}, ${detail}`;
+  const cap = document.createElement("figcaption");
+  const h = document.createElement("span"); h.className = "h"; h.textContent = `Marketismo · ${collection}`;
+  const b = document.createElement("b"); b.textContent = name;
+  const d = document.createElement("span"); d.textContent = detail;
+  const a = document.createElement("a"); a.href = url; a.textContent = "Download";
+  const filename = `Marketismo ${name} - ${detail}.jpg`.replace(/[^\w\- .]/g, "");
+  a.download = filename;
+  if (window.claude && window.claude.use) {
+    // Inside a Claude artifact, plain download links are blocked; use the downloads capability instead.
+    a.onclick = async (ev) => {
+      ev.preventDefault();
+      const dl = await window.claude.use("downloads");
+      if (!dl) { a.textContent = "Download unavailable here"; return; }
+      const bin = atob(url.split(",")[1]), bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      dl.save({ filename, data: new Blob([bytes]) }).catch(() => {});
+    };
+  }
+  cap.append(h, b, d, a);
+  card.append(img, cap);
+  row.prepend(card);
+  state.looks++;
+  $("lookCount").textContent = `${state.looks} ${state.looks === 1 ? "look" : "looks"}`;
+}
+
+/* ---------- wiring ---------- */
+const NO_CAMERA = !!window.FYE_NO_CAMERA;
+if (NO_CAMERA) {
+  $("btnCamera").hidden = true; $("btnFlip").hidden = true; $("ctaCamera").hidden = true;
+  $("ctaPhoto").className = "btn-solid"; $("ctaPhoto").textContent = "Try them on with your photo";
+  $("cameraNote").hidden = false;
+}
+document.documentElement.dataset.brand = state.brand.id;
+$("ctaCamera").onclick = startCamera;
+$("btnCamera").onclick = () => (state.mode === "camera" ? stopCamera() : startCamera());
+$("btnFlip").onclick = () => { state.facing = state.facing === "user" ? "environment" : "user"; startCamera(); };
+$("ctaPhoto").onclick = $("btnPhoto").onclick = () => $("fileInput").click();
+$("fileInput").onchange = (e) => { const f = e.target.files[0]; if (f) usePhoto(f); e.target.value = ""; };
+$("btnSnap").onclick = saveLook;
+$("btnTune").onclick = () => { const t = $("tune"); t.hidden = !t.hidden; $("btnTune").setAttribute("aria-expanded", !t.hidden); };
+$("tSize").oninput = (e) => { state.tune.size = e.target.value / 100; drawFrame(); };
+$("tY").oninput = (e) => { state.tune.y = +e.target.value; drawFrame(); };
+$("tX").oninput = (e) => { state.tune.x = +e.target.value; drawFrame(); };
+document.addEventListener("visibilitychange", () => { if (document.hidden && state.mode === "camera") stopCamera(); });
+
+renderHouses();
+renderAll();
+requestAnimationFrame(loop);
+if (!NO_CAMERA) setTimeout(() => loadLandmarker().catch(() => {}), 1500);
+</script>
+</body>
+</html>

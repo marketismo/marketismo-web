@@ -126,7 +126,7 @@
   // curve a flat solid round a vertical axis. Points move only backwards (along the view axis), the way a moulded frame's walls
   // run parallel to the mould's opening: the front view keeps the traced outline exactly, lens openings included.
   // zFront is the solid's front face.
-  function bend(geo, R, zFront, toric = 0.35) {
+  function bend(geo, R, zFront, toric = 0.35, crease = 0.64) {
     geo = refine(geo);
     const p = geo.attributes.position;
     for (let i = 0; i < p.count; i++) {
@@ -134,7 +134,7 @@
       p.setXYZ(i, x, y, Math.sqrt(R * R - cx * cx) - R + (z - zFront) - toric * y * y);
     }
     p.needsUpdate = true;
-    smoothNormals(geo);
+    smoothNormals(geo, crease);
     return geo;
   }
   // normals averaged over the faces that meet at a point, but only across gentle angles (crease 50°), so the bevels shade
@@ -182,7 +182,7 @@
     const lm = mask((g) => { g.fillStyle = "#000"; g.strokeStyle = "#000"; lensOutlinePath(m, groove)(g); });
     const lens = new T.ExtrudeGeometry(shapes(contours(lm)), { depth: lt, bevelEnabled: true, bevelThickness: 0.0015, bevelSize: 0.0015,
       bevelOffset: -0.0015, bevelSegments: 2, curveSegments: 1 });
-    const lensG = bend(lens, R, lt + 0.0015 + depth * 0.45, 0.35);
+    const lensG = bend(lens, R, lt + 0.0015 + depth * 0.45, 0.35, 0.94);
     // where the temples leave the frame: the traced hinge, on the curved front, at the back face
     const [hx, hy] = m.geo.hinge;
     const hw = m.templeW || (metal ? 0.03 : 0.044);

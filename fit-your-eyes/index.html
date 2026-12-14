@@ -332,6 +332,7 @@ button, input { font: inherit; color: inherit; }
 </div>
 
 <script src="android.js"></script>
+<script src="glasses3d.js"></script>
 <script>
 /* =========================================================================
    CATALOG — edit this block to change collections, models, frames and lenses.
@@ -713,6 +714,8 @@ function etchM(ctx, x, y, r) { drawM(ctx, x, y, r * 1.15, "rgba(255,255,255,0.42
    The drop shadow is drawn by hand (offset, translucent strokes) rather than with ctx.shadow*:
    iPhone Safari misplaces canvas shadows when the context is scaled, which doubled the frame on phones. */
 function drawGlasses(ctx, model, frame, lens, t) {
+  // the 3D model when three.js is ready; the flat drawing below is the fallback
+  if (window.G3D && G3D.ready && G3D.draw(ctx, model, frame, lens, t)) return;
   ctx.save();
   ctx.translate(t.cx, t.cy);
   ctx.rotate(t.roll);
@@ -1069,7 +1072,7 @@ function renderModels() {
     el.appendChild(btn);
     const frameKey = m.frames.includes(state.frame) ? state.frame : m.frames[0];
     const lensKey = m.lenses.includes(state.lens) ? state.lens : m.lenses[0];
-    drawGlasses(c.getContext("2d"), m, FRAMES[frameKey], LENSES[lensKey], { cx: 146, cy: 48, w: 176, roll: 0, sx: 0.95, ys: 0.22, shadow: false, floating: true });
+    drawGlasses(c.getContext("2d"), m, FRAMES[frameKey], LENSES[lensKey], { cx: 125, cy: 52, w: 158, roll: 0, sx: 0.95, ys: 0.4, pitch: 0.2, shadow: false, floating: true });
   }
 }
 
@@ -1208,7 +1211,7 @@ function drawAndroid(ctx, W, H, t) {
 
   ctx.drawImage(im, dx, dy, dw, dh);
   return { cx: hx, cy: hy, w: F.w * dw, roll: F.roll, sx: F.sx, ys: F.ys,
-    el: [dx + F.el[0] * dw, dy + F.el[1] * dh], earExact: true, bend: false };
+    el: [dx + F.el[0] * dw, dy + F.el[1] * dh], earExact: true, bend: false, pitch: 0.08 };
 }
 
 function drawFrame(now = performance.now()) {
@@ -1418,6 +1421,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && sta
 renderHouses();
 renderAll();
 requestAnimationFrame(loop);
+if (window.G3D) G3D.init().then((ok) => { if (ok) { renderAll(); drawFrame(); } });
 if (!NO_CAMERA) setTimeout(() => loadLandmarker().catch(() => {}), 1500);
 </script>
 </body>

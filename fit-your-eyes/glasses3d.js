@@ -193,7 +193,26 @@
     const [hx, hy] = m.geo.hinge;
     const hw = m.templeW || (metal ? 0.03 : 0.044);
     const hinge = new T.Vector3(hx - 0.004, -hy - hw * 0.3, Math.sqrt(R * R - Math.min(hx, R * 0.995) ** 2) - R - depth * 0.6 - hy * hy * 0.35);
-    const out = { frame: frameG, lens: lensG, temple: templeGeometry(m, metal), hinge, metal, depth };
+    // sculpted details in frame material: a raised lip round each lens, and bolts (XX)
+    const extras = [];
+    const surf = (x, y) => Math.sqrt(R * R - Math.min(Math.abs(x), R * 0.995) ** 2) - R - 0.35 * y * y;   // the frame's front face
+    if (m.geo.rim) {
+      const rm = mask((g) => {
+        g.fillStyle = "#000"; g.strokeStyle = "#000"; lensOutlinePath(m, m.geo.rim)(g);
+        g.globalCompositeOperation = "destination-out"; lensOutlinePath(m, 0)(g);
+        g.globalCompositeOperation = "destination-in"; g.fill(frameSilhouette(m));
+      });
+      const rd = 0.003, rb = 0.0025;
+      const rimG = new T.ExtrudeGeometry(shapes(contours(rm)), { depth: rd, bevelEnabled: true, bevelThickness: rb, bevelSize: rb,
+        bevelOffset: -rb, bevelSegments: 3, curveSegments: 1 });
+      extras.push(bend(rimG, R, rd + rb - 0.0035));          // stands 3.5 thousandths proud of the front
+    }
+    for (const [bx, by, br] of m.geo.bolts || []) for (const sd of [1, -1]) {
+      const bolt = new T.SphereGeometry(br, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+      bolt.rotateX(Math.PI / 2); bolt.scale(1, 1, 0.55); bolt.translate(sd * bx, -by, surf(bx, by) + 0.002);
+      extras.push(bolt);
+    }
+    const out = { frame: frameG, lens: lensG, temple: templeGeometry(m, metal), hinge, metal, depth, extras };
     geoCache.set(m.id, out);
     return out;
   }
@@ -244,7 +263,8 @@
     const opacity = Math.min(0.93, Math.max(0.42, 1.0 - (lens.vlt / 100) * 1.1));
     if (lens.mirror) {
       const mc = new T.Color().setRGB(...lens.mirror.map((v) => v / 255), T.SRGBColorSpace);
-      return new T.MeshPhysicalMaterial({ color: mc, metalness: 0.85, roughness: 0.16, transparent: true, opacity: Math.max(opacity, 0.84),
+      // a mirror coating keeps its colour at every angle, so give it a floor of its own colour where the studio reflection is dim
+      return new T.MeshPhysicalMaterial({ color: mc, emissive: mc.clone().multiplyScalar(0.22), metalness: 0.85, roughness: 0.16, transparent: true, opacity: Math.max(opacity, 0.84),
         clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 1.25, depthWrite: false });
     }
     return new T.MeshPhysicalMaterial({ color: tint, metalness: 0.2, roughness: 0.14, transparent: true, opacity, clearcoat: 1,
@@ -255,6 +275,7 @@
     const G = modelGeometry(m), fm = frameMaterial(frame), lm = lensMaterial(lens);
     const grp = new T.Group();
     grp.add(new T.Mesh(G.frame, fm));
+    for (const x of G.extras) grp.add(new T.Mesh(x, fm));
     const lensMesh = new T.Mesh(G.lens, lm); lensMesh.renderOrder = 2; grp.add(lensMesh);
     for (const sd of [1, -1]) {
       const arm = new T.Group();

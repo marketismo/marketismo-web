@@ -1184,6 +1184,9 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 // Where the glasses sit on the render, as fractions of its width and height (measured with face tracking on the scan).
 // ys = head turn (sine), el = where the near temple meets the ear unit.
 const ANDROID_FIT = { cx: 0.6409, cy: 0.5879, w: 0.3505, roll: 0.0542, sx: 0.877, ys: 0.48, el: [0.381, 0.545] };
+// the ear unit, in pixels of the 1200 × 900 head image: it stands in front of the glasses, so the near temple runs into it
+// (the nose in front of the far lens is handled in the 3D scene, see glasses3d.js)
+const ANDROID_EAR = { cx: 407, cy: 498, rx: 58, ry: 96 };
 const FACE_X = 0.56;   // where the face sits across the stage, leaving the back of the head room on the left
 const android = { img: null };
 if (window.ANDROID_SRC) {
@@ -1210,8 +1213,18 @@ function drawAndroid(ctx, W, H, t) {
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
   ctx.drawImage(im, dx, dy, dw, dh);
+  android.at = { dx, dy, dw, dh };
   return { cx: hx, cy: hy, w: F.w * dw, roll: F.roll, sx: F.sx, ys: F.ys,
-    el: [dx + F.el[0] * dw, dy + F.el[1] * dh], earExact: true, bend: false, pitch: 0.08 };
+    el: [dx + F.el[0] * dw, dy + F.el[1] * dh], earExact: true, nose: true, bend: false, pitch: 0.08 };
+}
+
+// redraw the parts of the head that are in front of the glasses, over them
+function drawAndroidFront(ctx) {
+  const a = android.at, im = android.img; if (!a || !im) return;
+  const kx = a.dw / im.naturalWidth, ky = a.dh / im.naturalHeight, X = (x) => a.dx + x * kx, Y = (y) => a.dy + y * ky;
+  const e = ANDROID_EAR, clip = new Path2D();
+  clip.ellipse(X(e.cx), Y(e.cy), e.rx * kx, e.ry * ky, 0, 0, Math.PI * 2);
+  ctx.save(); ctx.clip(clip); ctx.drawImage(im, a.dx, a.dy, a.dw, a.dh); ctx.restore();
 }
 
 function drawFrame(now = performance.now()) {
@@ -1219,7 +1232,7 @@ function drawFrame(now = performance.now()) {
   if (state.mode === "demo") {
     if (view.width !== 960) { view.width = 960; view.height = 720; }
     const p = drawAndroid(vctx, view.width, view.height, now);
-    if (p) drawGlasses(vctx, m, f, l, applyTune(p));
+    if (p) { drawGlasses(vctx, m, f, l, applyTune(p)); drawAndroidFront(vctx); }
   } else if (state.mode === "photo" && state.photo) {
     vctx.drawImage(state.photo, 0, 0, view.width, view.height);
     if (state.lastFace) drawGlasses(vctx, m, f, l, applyTune(state.lastFace));

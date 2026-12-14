@@ -11,7 +11,7 @@
 (() => {
   const G3D = (window.G3D = { ready: false, failed: false });
   const VER = "0.170.0";
-  let T, renderer, scene, camera, root, occluder;
+  let T, renderer, scene, camera, root, occluder, noseOcc;
   const geoCache = new Map(), groups = new Map();
 
   // How strongly each model wraps round the face: the radius of the front curve, in frame widths (smaller = more wrap).
@@ -273,7 +273,7 @@
 
   function assemble(m, frame, lens) {
     const G = modelGeometry(m), fm = frameMaterial(frame), lm = lensMaterial(lens);
-    const grp = new T.Group();
+    const grp = new T.Group(); grp.userData.arms = {};
     grp.add(new T.Mesh(G.frame, fm));
     for (const x of G.extras) grp.add(new T.Mesh(x, fm));
     const lensMesh = new T.Mesh(G.lens, lm); lensMesh.renderOrder = 2; grp.add(lensMesh);
@@ -293,7 +293,7 @@
       }
       arm.position.set(sd * G.hinge.x, G.hinge.y, G.hinge.z);
       arm.rotation.y = sd * -0.035;       // temples splay out a little towards the ears
-      grp.add(arm);
+      grp.add(arm); grp.userData.arms[sd] = { arm, temple: mesh, th: m.metal ? 0.011 : 0.016 };
     }
     return grp;
   }
@@ -338,9 +338,48 @@
     // the head, invisible: it only hides what passes behind it (the far temple)
     occluder = new T.Mesh(new T.SphereGeometry(1, 40, 28), new T.MeshBasicMaterial({ colorWrite: false }));
     occluder.scale.set(0.43, 0.62, 0.62); occluder.position.set(0, -0.08, -0.72); occluder.renderOrder = -1; root.add(occluder);
+    // the display head's nose, invisible: below the bridge it stands in front of the lenses. Fitted to the head image's nose
+    // at its turn: each level is y, the ridge (x, z) and the far-side contour (x, z), where the nose meets the cheek.
+    const L = [[0.06, 0.03, -0.08, 0.1, -0.1], [-0.03, 0.02, -0.03, 0.11, -0.03], [-0.07, 0, 0.054, 0.13, -0.01], [-0.16, 0, 0.098, 0.172, -0.01],
+      [-0.22, 0, 0.14, 0.183, -0.01], [-0.3, 0, 0.146, 0.165, -0.01], [-0.33, 0, 0.11, 0.14, -0.02]];
+    const P = [], I = [], K = 4;                       // per level: near base, ridge, far contour, far back
+    for (const [y, rx, rz, cx, cz] of L) P.push(-0.08, y, -0.09, rx, y, rz, cx, y, cz, cx + 0.02, y, -0.12);
+    for (let i = 0; i < L.length - 1; i++) for (let j = 0; j < K; j++) {
+      const a = i * K + j, b = i * K + ((j + 1) % K), c = a + K, d = b + K; I.push(a, c, b, b, c, d);
+    }
+    const n = (L.length - 1) * K; I.push(0, 1, 2, 0, 2, 3, n, n + 2, n + 1, n, n + 3, n + 2);
+    const ng = new T.BufferGeometry(); ng.setAttribute("position", new T.Float32BufferAttribute(P, 3)); ng.setIndex(I);
+    noseOcc = new T.Mesh(ng, new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide })); noseOcc.renderOrder = -1; root.add(noseOcc);
     G3D.ready = true;
     return true;
   };
+
+  /* On a head (not floating): the far temple runs behind the head, so it is hidden once the head turns; and when the ear
+     position is known exactly (t.earExact, t.el), the near temple is swung so that it runs into the ear, the point
+     a little over halfway along it landing on t.el. */
+  const EAR_AT = 0.5;   // how far along the temple the ear sits (temples are 0.8 long)
+  function placeArms(grp, t) {
+    const A = grp.userData.arms, ys = t.ys || 0;
+    for (const sd of [1, -1]) { A[sd].arm.rotation.set(0, sd * -0.035, 0); A[sd].arm.visible = true; }
+    if (t.floating) return;
+    const near = ys > 0 ? -1 : 1;
+    if (Math.abs(ys) > 0.12) A[-near].arm.visible = false;
+    if (!(t.earExact && t.el)) return;
+    // the ear in camera units, relative to the glasses' centre (screen y down, camera y up)
+    const c = Math.cos(-(t.roll || 0)), s = Math.sin(-(t.roll || 0)), dx = t.el[0] - t.cx, dy = t.el[1] - t.cy;
+    const ex = (dx * c - dy * s) / t.w, ey = -(dx * s + dy * c) / t.w;
+    const { arm, temple, th } = A[near], p = new T.Vector3();
+    const at = (rx, ry) => { arm.rotation.set(rx, ry, 0); root.updateMatrixWorld(true); temple.localToWorld(p.set(th / 2, 0, -EAR_AT)); return [p.x - ex, p.y - ey]; };
+    let rx = 0, ry = near * -0.035;
+    for (let i = 0; i < 12; i++) {           // Newton steps on the two arm angles
+      const f = at(rx, ry), h = 1e-4, fx = at(rx + h, ry), fy = at(rx, ry + h);
+      const a = (fx[0] - f[0]) / h, b = (fy[0] - f[0]) / h, cc = (fx[1] - f[1]) / h, d = (fy[1] - f[1]) / h, det = a * d - b * cc;
+      if (Math.abs(det) < 1e-9 || Math.hypot(f[0], f[1]) < 1e-5) break;
+      rx = Math.max(-0.6, Math.min(0.6, rx - (d * f[0] - b * f[1]) / det));
+      ry = Math.max(-0.9, Math.min(0.9, ry - (-cc * f[0] + a * f[1]) / det));
+    }
+    arm.rotation.set(rx, ry, 0);
+  }
 
   /* t = { cx, cy, w, roll, ys, pitch, floating } in canvas pixels: w = frame width, ys = sine of the head turn. */
   G3D.draw = (ctx, m, frame, lens, t) => {
@@ -353,8 +392,9 @@
     }
     for (const g of groups.values()) g.visible = g === grp;
     if (!grp.parent) root.add(grp);
-    occluder.visible = !t.floating;
+    occluder.visible = !t.floating; noseOcc.visible = !!t.nose;
     root.rotation.set(t.pitch || 0, Math.asin(Math.max(-0.95, Math.min(0.95, t.ys || 0))), 0);
+    placeArms(grp, t);
     const W = Math.max(64, Math.min(2400, Math.ceil((t.w * 2.3) / 16) * 16)), H = Math.round((W * 1.3) / 2.3);
     const cv = renderer.domElement;
     if (cv.width !== W || cv.height !== H) renderer.setSize(W, H, false);

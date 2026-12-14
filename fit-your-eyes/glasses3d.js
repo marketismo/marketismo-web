@@ -165,6 +165,12 @@
     return (g) => { g.fill(p); if (grow) { g.lineWidth = grow * 2; g.lineJoin = "round"; g.stroke(p); } };
   }
 
+  // vents: small see-through slots cut through lens and frame, mirrored to both sides
+  function notchPath(m) {
+    const p = new Path2D();
+    for (const tri of m.geo.notches || []) for (const sd of [1, -1]) { tri.forEach(([x, y], i) => (i ? p.lineTo(sd * x, y) : p.moveTo(sd * x, y))); p.closePath(); }
+    return p;
+  }
   function modelGeometry(m) {
     if (geoCache.has(m.id)) return geoCache.get(m.id);
     const metal = !!m.metal, R = WRAP[m.id] || 0.65;
@@ -172,14 +178,14 @@
     // frame front: silhouette minus the lens openings
     const fm = mask((g) => {
       g.fillStyle = "#000"; g.fill(frameSilhouette(m));
-      g.globalCompositeOperation = "destination-out"; lensOutlinePath(m, 0)(g);
+      g.globalCompositeOperation = "destination-out"; lensOutlinePath(m, 0)(g); g.fill(notchPath(m));
     });
     const frame = new T.ExtrudeGeometry(shapes(contours(fm)), { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev * 0.85,
       bevelOffset: -bev * 0.85, bevelSegments: 4, curveSegments: 1 });
     const frameG = bend(frame, R, depth + bev);
     // lenses: grown into the groove, a little behind the front face
     const groove = metal ? 0.004 : 0.007, lt = 0.006;
-    const lm = mask((g) => { g.fillStyle = "#000"; g.strokeStyle = "#000"; lensOutlinePath(m, groove)(g); });
+    const lm = mask((g) => { g.fillStyle = "#000"; g.strokeStyle = "#000"; lensOutlinePath(m, groove)(g); g.globalCompositeOperation = "destination-out"; g.fill(notchPath(m)); });
     const lens = new T.ExtrudeGeometry(shapes(contours(lm)), { depth: lt, bevelEnabled: true, bevelThickness: 0.0015, bevelSize: 0.0015,
       bevelOffset: -0.0015, bevelSegments: 2, curveSegments: 1 });
     const lensG = bend(lens, R, lt + 0.0015 + depth * 0.45, 0.35, 0.94);

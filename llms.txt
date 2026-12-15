@@ -25,6 +25,7 @@ Skills: B2B and B2C Marketing, growth marketing, demand generation, ABM, lead nu
 - [ALMA](https://www.marketismo.com/alma/): school platform whose AI agents turn data into personalised insight
 - [My Second Brain](https://www.marketismo.com/second-brain/): interactive map of Marcelo's Marketing career, skills and blog
 - [Guess the year](https://www.marketismo.com/experiments/guess-the-year/): song recognition app and music game
+- [Fit Your Eyes](https://www.marketismo.com/fit-your-eyes/): virtual fitting room for sunglasses from the 2000s, based on a 2006 concept from Florida Atlantic University
 
 ## Elsewhere
 

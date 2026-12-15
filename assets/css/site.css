@@ -38,7 +38,8 @@ a:hover { color: var(--color-accent-300); }
   animation: mkFade .8s ease both;
 }
 .logo-link img {
-  display: block; width: 100%; max-width: none; height: clamp(118px, 17vw, 196px);
+  /* the ratio is the band of the picture that holds the whole logo, so it is never cropped */
+  display: block; width: auto; max-width: 100%; aspect-ratio: 1672 / 290; height: clamp(118px, 17.4vw, 200px);
   object-fit: cover; object-position: center;
   transition: transform .9s cubic-bezier(.16,.84,.26,1);
 }
@@ -172,7 +173,7 @@ a:hover { color: var(--color-accent-300); }
 /* — compact header for inner pages — */
 .site-header--compact { --fade-h: clamp(56px, 8vw, 100px); }
 .site-header--compact .logo-link { padding-top: clamp(14px, 2vw, 24px); }
-.site-header--compact .logo-link img { height: clamp(78px, 10vw, 120px); }
+.site-header--compact .logo-link img { height: clamp(78px, 12vw, 130px); }
 
 /* — article — */
 .article {

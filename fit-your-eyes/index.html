@@ -1227,10 +1227,18 @@ function drawAndroidFront(ctx) {
   ctx.save(); ctx.clip(clip); ctx.drawImage(im, a.dx, a.dy, a.dw, a.dh); ctx.restore();
 }
 
+// Match the canvas to its source. Both sides are compared: a phone held upright can send 960 × 1280, the same width as the
+// 960 × 720 display head, and turning the phone swaps the two mid-stream. Returns true when the size changed.
+function sizeView(w, h) {
+  if (view.width === w && view.height === h) return false;
+  view.width = w; view.height = h;
+  return true;
+}
+
 function drawFrame(now = performance.now()) {
   const m = state.model, f = FRAMES[state.frame], l = LENSES[state.lens];
   if (state.mode === "demo") {
-    if (view.width !== 960) { view.width = 960; view.height = 720; }
+    sizeView(960, 720);
     const p = drawAndroid(vctx, view.width, view.height, now);
     if (p) { drawGlasses(vctx, m, f, l, applyTune(p)); drawAndroidFront(vctx); }
   } else if (state.mode === "photo" && state.photo) {
@@ -1245,8 +1253,8 @@ function loop(now) {
   if (state.mode === "demo") { drawFrame(now); return; }
   if (state.mode !== "camera") return;
   const v = state.video;
-  if (!v || v.readyState < 2) return;
-  if (view.width !== v.videoWidth) { view.width = v.videoWidth; view.height = v.videoHeight; }
+  if (!v || v.readyState < 2 || !v.videoWidth || !v.videoHeight) return;
+  if (sizeView(v.videoWidth, v.videoHeight)) { state.smooth = null; state.lastFace = null; }   // old face positions no longer apply
   vctx.drawImage(v, 0, 0, view.width, view.height);
   if (state.landmarker && v.currentTime !== lastVideoTime) {
     lastVideoTime = v.currentTime;

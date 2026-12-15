@@ -330,12 +330,17 @@
                 <pattern id="fye-dots" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                   <circle cx="1.6" cy="1.6" r=".75" fill="#c6c6c9"/>
                 </pattern>
+                <pattern id="fye-tone" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <circle cx="1.3" cy="1.3" r=".78" fill="#b10203"/>
+                </pattern>
                 <linearGradient id="fye-fade" x1="1" y1="1" x2="0" y2="0">
                   <stop offset=".45" stop-color="#fff" stop-opacity="0"/>
                   <stop offset="1" stop-color="#fff" stop-opacity="1"/>
                 </linearGradient>
                 <mask id="fye-dots-mask"><rect width="240" height="126" fill="url(#fye-fade)"/></mask>
-                <clipPath id="fye-eyes"><path transform="translate(113 62) scale(-1 1)" d="M-25 4 Q-12 -14 3 -14 Q18 -13 27 0 Q15 13 0 13 Q-16 12 -25 4 Z"/><path transform="translate(179 62)" d="M-25 4 Q-12 -14 3 -14 Q18 -13 27 0 Q15 13 0 13 Q-16 12 -25 4 Z"/></clipPath>
+                <clipPath id="fye-strip"><path d="M-100 -31 L92 -31 L104 29 L-88 29 Z"/></clipPath>
+                <clipPath id="fye-l"><path d="M-17 3.6 L-8 -3.6 Q3 -8 12 -4.2 L19.5 2.2 Q10 7.6 1 7.6 Q-9 7.4 -17 3.6 Z"/></clipPath>
+                <clipPath id="fye-r"><path d="M-17 3.6 L-8 -3.6 Q3 -8 12 -4.2 L19.5 2.2 Q10 7.6 1 7.6 Q-9 7.4 -17 3.6 Z"/></clipPath>
               </defs>
               <rect width="240" height="126" fill="#141416"/>
               <path class="poster-rays" d="M146 58L466.0 58.0L446.7 167.4ZM146 58L391.1 263.7L306.0 335.1ZM146 58L201.6 373.1L90.4 373.1ZM146 58L-14.0 335.1L-99.1 263.7ZM146 58L-154.7 167.4L-174.0 58.0ZM146 58L-154.7 -51.4L-99.1 -147.7ZM146 58L-14.0 -219.1L90.4 -257.1ZM146 58L201.6 -257.1L306.0 -219.1ZM146 58L391.1 -147.7L446.7 -51.4Z" fill="#3a0b0a"/>
@@ -343,23 +348,52 @@
               <circle cx="146" cy="58" r="46" fill="#e20203"/>
               <path d="M100 58 A46 46 0 0 0 192 58 Z" fill="#b10203"/>
               <path d="M0 126 L0 98 L62 126 Z" fill="#e20203"/>
-              <g transform="translate(113 62) scale(-1 1)"><path d="M-25 4 Q-12 -14 3 -14 Q18 -13 27 0 Q15 13 0 13 Q-16 12 -25 4 Z" fill="#e2e2e4"/><path d="M-25 4 Q-12 -14 3 -14 Q18 -13 27 0 Q16 -8 3 -8 Q-12 -8 -25 4 Z" fill="#a8a8ac"/></g>
-              <g transform="translate(179 62)"><path d="M-25 4 Q-12 -14 3 -14 Q18 -13 27 0 Q15 13 0 13 Q-16 12 -25 4 Z" fill="#e2e2e4"/><path d="M-25 4 Q-12 -14 3 -14 Q18 -13 27 0 Q16 -8 3 -8 Q-12 -8 -25 4 Z" fill="#a8a8ac"/></g>
-              <g clip-path="url(#fye-eyes)"><g class="poster-iris">
-                <circle cx="113" cy="61" r="12" fill="#8b8b90"/><path d="M101 61 A12 12 0 0 0 125 61 Z" fill="#55555a"/><circle cx="113" cy="61" r="12" fill="none" stroke="#0f0f10" stroke-width="2"/><circle cx="113" cy="61" r="5.4" fill="#0f0f10"/><path d="M114.5 54 L120 54 L117.5 59 L114 58 Z" fill="#fff"/>
-                <circle cx="179" cy="61" r="12" fill="#8b8b90"/><path d="M167 61 A12 12 0 0 0 191 61 Z" fill="#55555a"/><circle cx="179" cy="61" r="12" fill="none" stroke="#0f0f10" stroke-width="2"/><circle cx="179" cy="61" r="5.4" fill="#0f0f10"/><path d="M180.5 54 L186 54 L183.5 59 L180 58 Z" fill="#fff"/>
-              </g></g>
-              <g transform="translate(113 62) scale(-1 1)">
-                  <path d="M-29 6 Q-15 -20 3 -20 Q21 -19 37 -7 Q32 -1 27 0 Q18 -13 3 -14 Q-12 -14 -25 4 Z" fill="#0f0f10"/>
-                  <path d="M-25 4 Q-16 12 0 13 Q15 13 27 0 Q17 16.5 0 16 Q-17 15 -25 4 Z" fill="#0f0f10"/>
-                  <path d="M-23 -24 L-21 -31 Q8 -44 37 -24 Q10 -35 -23 -24 Z" fill="#0f0f10"/>
+              <g transform="translate(131 60) rotate(-11) scale(.93)">
+                <g class="poster-bars">
+                  <path d="M-170 35 L150 35 L150 40 L-170 40 Z" fill="#c6c6c9"/>
+                  <path d="M-170 43.5 L150 43.5 L150 46 L-170 46 Z" fill="#e20203"/>
                 </g>
-              <g transform="translate(179 62)">
-                  <path d="M-29 6 Q-15 -20 3 -20 Q21 -19 37 -7 Q32 -1 27 0 Q18 -13 3 -14 Q-12 -14 -25 4 Z" fill="#0f0f10"/>
-                  <path d="M-25 4 Q-16 12 0 13 Q15 13 27 0 Q17 16.5 0 16 Q-17 15 -25 4 Z" fill="#0f0f10"/>
-                  <path d="M-23 -24 L-21 -31 Q8 -44 37 -24 Q10 -35 -23 -24 Z" fill="#0f0f10"/>
+                <g clip-path="url(#fye-strip)">
+                  <rect x="-110" y="-40" width="220" height="80" fill="#f3dbbd"/>
+                  <path d="M70 -40 L110 -40 L110 40 L58 40 L72 12 L64 -8 Z" fill="#dd9f78"/>
+                  <path d="M88 -40 L110 -40 L110 40 L92 40 L84 6 Z" fill="#b10203"/>
+                  <path d="M20 40 L34 24 L58 22 L66 40 Z" fill="#fbeedd"/>
+                  <path d="M12 -40 L60 -40 L46 -30 L14 -26 Z" fill="#fbeedd"/>
+                  <path d="M-110 -40 L-2 -40 L-9 -20 L-4 -10 L-9 8 L-6 40 L-110 40 Z" fill="#b10203"/>
+                  <path d="M-2 -40 L10 -40 L4 -20 L5 -8 L1 8 L6 40 L-6 40 L-9 8 L-4 -10 L-9 -20 Z" fill="url(#fye-tone)"/>
+                  <path d="M-110 -40 L-70 -40 L-78 -12 L-68 6 L-80 40 L-110 40 Z" fill="#141416"/>
+                  <path d="M-13 -13 L-5 -8 L-10 10 L-8 40 L-24 40 L-15 14 Z" fill="#6b0a08"/>
+                  <path d="M-62 40 L-52 24 L-32 26 L-26 40 Z" fill="#e20203"/>
+                  <path d="M4 -12 L9 -14 L8 10 L13 40 L7 40 L2 10 Z" fill="#fbeedd"/>
+                  <g transform="translate(-33 3) scale(-1.22 1.22)">
+                  <path d="M-21 -9 L6 -15 L25 -8 L21 2 L11 -6 L-7 -6 L-18 2 Z" fill="#6b0a08"/>
+                  <path d="M-15 9 L2 11.5 L20 6 L12 14 L0 17 Z" fill="#6b0a08"/>
+                  <path d="M-17 3.6 L-8 -3.6 Q3 -8 12 -4.2 L19.5 2.2 Q10 7.6 1 7.6 Q-9 7.4 -17 3.6 Z" fill="#e2c4a4"/>
+                  <g clip-path="url(#fye-l)"><g class="poster-iris poster-iris--mirrored">
+                    <circle cx="-3" cy="-1.4" r="7.4" fill="#141416"/>
+                    <path d="M-8.4 .4 A5.6 5.6 0 0 0 2.4000000000000004 .4 L-0.3999999999999999 -.6 A2.8 2.8 0 0 1 -5.6 -.6 Z" fill="#6e6e73"/>
+                  </g><path d="M-17 -8 H20 V1 L12 -1.6 Q3 -5 -7 -1 L-17 4 Z" fill="#141416" opacity=".5"/></g>
+                  <path d="M-20 6 L-9 -5.4 Q3 -10.6 13 -6.4 L25 3.2 L19 2.6 L11.5 -2.6 Q3 -5.8 -7.4 -1.8 L-17 4.4 Z" fill="#141416"/>
+                  <path d="M-6 8 Q8 9 20 2.6 Q11 11 -6 8 Z" fill="#141416"/>
+                  <path d="M-13 -7 Q2 -15 18 -8 Q3 -12.6 -13 -7 Z" fill="#141416"/>
+                  <path d="M-23 -11 L-20 -20 L9 -25 L31 -11 L9 -17.5 Z" fill="#141416"/>
                 </g>
-              <path class="poster-frame" d="M62 30 V16 H76 M216 16 H230 V30 M230 94 V108 H216 M76 108 H62 V94" fill="none" stroke="#e2e2e4" stroke-width="2.6"/>
+                  <g transform="translate(33 3) scale(1.22)">
+                  <path d="M-21 -9 L6 -15 L25 -8 L21 2 L11 -6 L-7 -6 L-18 2 Z" fill="#dd9f78"/>
+                  <path d="M-15 9 L2 11.5 L20 6 L12 14 L0 17 Z" fill="#dd9f78"/>
+                  <path d="M-17 3.6 L-8 -3.6 Q3 -8 12 -4.2 L19.5 2.2 Q10 7.6 1 7.6 Q-9 7.4 -17 3.6 Z" fill="#fbeedd"/>
+                  <g clip-path="url(#fye-r)"><g class="poster-iris">
+                    <circle cx="4" cy="-1.4" r="7.4" fill="#141416"/>
+                    <path d="M-1.4000000000000004 .4 A5.6 5.6 0 0 0 9.4 .4 L6.6 -.6 A2.8 2.8 0 0 1 1.4 -.6 Z" fill="#8b8b90"/>
+                  </g><path d="M-17 -8 H20 V1 L12 -1.6 Q3 -5 -7 -1 L-17 4 Z" fill="#141416" opacity=".5"/></g>
+                  <path d="M-20 6 L-9 -5.4 Q3 -10.6 13 -6.4 L25 3.2 L19 2.6 L11.5 -2.6 Q3 -5.8 -7.4 -1.8 L-17 4.4 Z" fill="#141416"/>
+                  <path d="M-6 8 Q8 9 20 2.6 Q11 11 -6 8 Z" fill="#141416"/>
+                  <path d="M-13 -7 Q2 -15 18 -8 Q3 -12.6 -13 -7 Z" fill="#141416"/>
+                  <path d="M-23 -11 L-20 -20 L9 -25 L31 -11 L9 -17.5 Z" fill="#141416"/>
+                </g>
+                </g>
+                <path d="M-100 -31 L92 -31 L104 29 L-88 29 Z" fill="none" stroke="#fbeedd" stroke-width="1.6"/>
+              </g>
             </svg>
           </span>
           <span class="tile-kicker">Experiment 5</span>

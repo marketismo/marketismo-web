@@ -305,7 +305,8 @@ a:hover { color: var(--color-accent-300); }
 .tile:hover .poster-growth { transform: translate(2px, -3px); }
 .tile:hover .poster-cap { transform: translateY(-3px); }
 .tile:hover .poster-spark { transform: translate(-2px, 2px); }
-.tile:hover .poster-iris { transform: translateX(-6px); }
+.tile:hover .poster-iris { transform: translateX(-3px); }
+.tile:hover .poster-iris--mirrored { transform: translateX(3px); }
 
 /* — article: points scoreboard — */
 .points { list-style: none; margin: 4px 0 20px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
